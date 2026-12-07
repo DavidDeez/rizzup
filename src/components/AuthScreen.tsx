@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Lock, Mail, User } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import {
   continueAsGuest,
   logInLocal,
@@ -22,20 +22,22 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [dailyQuota, setDailyQuota] = useState(2);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setInfo('');
     setLoading(true);
 
     try {
       if (mode === 'signup') {
         const initialPayload = {
           ...data,
-          settings: { ...data.settings, dailyQuota, onboardingCompleted: true },
+          settings: { ...data.settings, onboardingCompleted: true },
         };
 
         if (isSupabaseConfigured) {
@@ -44,8 +46,15 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             setError(supa.error);
             return;
           }
+          if (supa.needsEmailConfirm) {
+            setInfo(
+              'Account created. Check your inbox to confirm your email, then log in (or turn off Confirm email in Supabase Auth).'
+            );
+            setMode('login');
+            return;
+          }
           setSessionUser(supa.user);
-          updateSettings({ dailyQuota, onboardingCompleted: true });
+          updateSettings({ onboardingCompleted: true });
           if (supa.data) hydrateFromServer(supa.data);
           onAuthenticated(supa.user);
           return;
@@ -54,7 +63,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         const remote = await apiSignUp(name, email, password, initialPayload);
         if (remote.ok) {
           setSessionUser(remote.user);
-          updateSettings({ dailyQuota, onboardingCompleted: true });
+          updateSettings({ onboardingCompleted: true });
           if (remote.data) hydrateFromServer(remote.data);
           onAuthenticated(remote.user);
           return;
@@ -68,7 +77,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           setError(local.error);
           return;
         }
-        updateSettings({ dailyQuota, onboardingCompleted: true });
+        updateSettings({ onboardingCompleted: true });
         onAuthenticated(local.user);
       } else {
         if (isSupabaseConfigured) {
@@ -133,8 +142,8 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             <BurningFlameLogo size="lg" />
           </div>
           <h1 className="text-2xl font-semibold">rizzup</h1>
-          <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-            stop overthinking, start connecting
+          <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            “One honest hello beats ten minutes of overthinking.”
           </p>
         </div>
 
@@ -151,6 +160,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             onClick={() => {
               setMode('signup');
               setError('');
+              setInfo('');
             }}
             className="rounded-lg py-2 text-xs font-semibold transition-colors"
             style={{
@@ -165,6 +175,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             onClick={() => {
               setMode('login');
               setError('');
+              setInfo('');
             }}
             className="rounded-lg py-2 text-xs font-semibold transition-colors"
             style={{
@@ -191,9 +202,26 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             </div>
           )}
 
+          {info && (
+            <div
+              className="rounded-lg border px-3 py-2 text-xs font-medium leading-relaxed"
+              style={{
+                backgroundColor: 'var(--success-soft)',
+                borderColor: 'var(--success)',
+                color: 'var(--success)',
+              }}
+            >
+              {info}
+            </div>
+          )}
+
           {mode === 'signup' && (
             <div className="space-y-1.5">
-              <label htmlFor="auth-name" className="text-xs font-medium block" style={{ color: 'var(--text-secondary)' }}>
+              <label
+                htmlFor="auth-name"
+                className="text-xs font-medium block"
+                style={{ color: 'var(--text-secondary)' }}
+              >
                 name
               </label>
               <div className="relative">
@@ -221,7 +249,11 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           )}
 
           <div className="space-y-1.5">
-            <label htmlFor="auth-email" className="text-xs font-medium block" style={{ color: 'var(--text-secondary)' }}>
+            <label
+              htmlFor="auth-email"
+              className="text-xs font-medium block"
+              style={{ color: 'var(--text-secondary)' }}
+            >
               email
             </label>
             <div className="relative">
@@ -248,7 +280,11 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="auth-password" className="text-xs font-medium block" style={{ color: 'var(--text-secondary)' }}>
+            <label
+              htmlFor="auth-password"
+              className="text-xs font-medium block"
+              style={{ color: 'var(--text-secondary)' }}
+            >
               password
             </label>
             <div className="relative">
@@ -259,52 +295,34 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               />
               <input
                 id="auth-password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="min 6 characters"
                 required
                 minLength={isSupabaseConfigured ? 6 : 4}
-                className="w-full rounded-lg border py-2.5 pl-9 pr-3 text-sm"
+                className="w-full rounded-lg border py-2.5 pl-9 pr-10 text-sm"
                 style={{
                   backgroundColor: 'var(--bg-input)',
                   borderColor: 'var(--border-subtle)',
                   color: 'var(--text-primary)',
                 }}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 transition-colors hover:bg-white/5"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" strokeWidth={1.75} />
+                ) : (
+                  <Eye className="h-4 w-4" strokeWidth={1.75} />
+                )}
+              </button>
             </div>
           </div>
-
-          {mode === 'signup' && (
-            <div className="space-y-2 pt-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium" style={{ color: 'var(--text-secondary)' }}>
-                  daily quota
-                </span>
-                <span className="font-semibold tabular-nums" style={{ color: 'var(--accent-primary)' }}>
-                  {dailyQuota} / day
-                </span>
-              </div>
-              <div className="grid grid-cols-4 gap-2">
-                {[1, 2, 3, 5].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    onClick={() => setDailyQuota(n)}
-                    className="rounded-lg border py-2 text-xs font-semibold tabular-nums transition-colors"
-                    style={{
-                      backgroundColor: dailyQuota === n ? 'var(--accent-soft)' : 'var(--bg-input)',
-                      borderColor:
-                        dailyQuota === n ? 'var(--accent-primary)' : 'var(--border-subtle)',
-                      color: dailyQuota === n ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                    }}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           <button
             type="submit"

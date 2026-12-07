@@ -43,7 +43,7 @@ export async function supabaseSignUp(
   password: string,
   initialData?: AppData
 ): Promise<
-  | { ok: true; user: AuthUser; data: AppData | null }
+  | { ok: true; user: AuthUser; data: AppData | null; needsEmailConfirm?: boolean }
   | { ok: false; error: string }
 > {
   if (!supabase) return { ok: false, error: 'Supabase is not configured.' };
@@ -75,14 +75,13 @@ export async function supabaseSignUp(
     return { ok: false, error: 'Could not create account.' };
   }
 
+  const authUser = mapSupabaseUser(data.user);
+
+  // Supabase returns session=null when "Confirm email" is enabled on the project
   if (!data.session) {
-    return {
-      ok: false,
-      error: 'Check your email to confirm your account, then log in.',
-    };
+    return { ok: true, user: authUser, data: initialData || null, needsEmailConfirm: true };
   }
 
-  const authUser = mapSupabaseUser(data.user);
   if (initialData) {
     await supabaseSaveData(authUser.id, initialData);
   }
