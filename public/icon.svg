@@ -1,16 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <rect width="128" height="128" rx="32" fill="#101114"/>
-  <defs>
-    <linearGradient id="flameOuter" x1="64" y1="20" x2="64" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FDE047"/>
-      <stop offset="45%" stop-color="#F97316"/>
-      <stop offset="100%" stop-color="#EA580C"/>
-    </linearGradient>
-    <linearGradient id="flameInner" x1="64" y1="50" x2="64" y2="102" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FEF9C3"/>
-      <stop offset="100%" stop-color="#F59E0B"/>
-    </linearGradient>
-  </defs>
-  <path d="M66 20C66 20 88 40 88 64C88 81 77.5 96 64 104C50.5 96 40 81 40 64C40 53 45 44 51 37C51 45 55 50 55 50C55 37 66 20 66 20Z" fill="url(#flameOuter)"/>
-  <path d="M64 56C64 56 75 67 75 79C75 88 70 95 64 99C58 95 53 88 53 79C53 71 58 63 64 56Z" fill="url(#flameInner)"/>
+  <text
+    x="64"
+    y="84"
+    text-anchor="middle"
+    fill="#F97316"
+    font-family="system-ui, -apple-system, sans-serif"
+    font-size="68"
+    font-weight="700"
+  >R</text>
 </svg>
