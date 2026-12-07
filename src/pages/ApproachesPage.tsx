@@ -49,10 +49,10 @@ export function ApproachesPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Approaches</h1>
-          <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
+          <h1 className="text-xl font-semibold">approaches</h1>
+          <p className="mt-0.5 text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
             {data.approaches.length} logged {data.approaches.length === 1 ? 'conversation' : 'conversations'}
           </p>
         </div>
@@ -60,14 +60,11 @@ export function ApproachesPage({
         <button
           type="button"
           onClick={onOpenApproachModal}
-          className="inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.01] active:scale-[0.99]"
-          style={{
-            background: 'linear-gradient(135deg, #F97316, #EA580C)',
-            boxShadow: '0 8px 22px rgba(249, 115, 22, 0.3)',
-          }}
+          className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:opacity-95"
+          style={{ backgroundColor: 'var(--accent-primary)' }}
         >
-          <Plus className="h-4 w-4 stroke-[2.5]" />
-          Log approach
+          <Plus className="h-4 w-4" strokeWidth={1.75} />
+          log approach
         </button>
       </div>
 

@@ -382,12 +382,10 @@ export function ApproachModal({
             </button>
             <button
               type="submit"
-              className="rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-lg transition-opacity hover:opacity-95"
-              style={{
-                background: 'linear-gradient(135deg, #F97316, #EA580C)',
-              }}
+              className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95"
+              style={{ backgroundColor: 'var(--accent-primary)' }}
             >
-              {editingApproach ? 'Save changes' : 'Save approach'}
+              {editingApproach ? 'save changes' : 'save approach'}
             </button>
           </div>
         </form>

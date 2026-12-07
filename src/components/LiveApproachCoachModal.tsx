@@ -366,11 +366,11 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
                     <button
                       type="button"
                       onClick={handleStartTimer}
-                      className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold text-white shadow-md"
-                      style={{ background: 'linear-gradient(135deg, #F97316, #EA580C)' }}
+                      className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:opacity-95"
+                      style={{ backgroundColor: 'var(--accent-primary)' }}
                     >
                       <Play className="h-3.5 w-3.5 fill-current" />
-                      {timerFinished ? 'Restart timer' : 'Start countdown'}
+                      {timerFinished ? 'restart timer' : 'start countdown'}
                     </button>
                   ) : (
                     <button
@@ -453,13 +453,10 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
                   setTimerRunning(false);
                   setStep('result');
                 }}
-                className="w-full rounded-2xl px-5 py-3.5 text-sm font-extrabold text-white shadow-lg transition-transform hover:scale-[1.01] active:scale-[0.99]"
-                style={{
-                  background: 'linear-gradient(135deg, #F97316, #EA580C)',
-                  boxShadow: '0 8px 24px rgba(249, 115, 22, 0.3)',
-                }}
+                className="w-full rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors hover:opacity-95 active:scale-[0.99]"
+                style={{ backgroundColor: 'var(--accent-primary)' }}
               >
-                I’m done — Report how it went
+                i’m done — report how it went
               </button>
             </>
           )}
@@ -697,11 +694,11 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
                 type="button"
                 disabled={!rating}
                 onClick={handleSaveApproach}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-extrabold text-white shadow-lg transition-opacity disabled:opacity-40"
-                style={{ background: 'linear-gradient(135deg, #F97316, #EA580C)' }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-opacity disabled:opacity-40"
+                style={{ backgroundColor: 'var(--accent-primary)' }}
               >
-                <Zap className="h-4 w-4" />
-                {rating ? 'Save approach & claim +75 XP' : 'Select a rating (1–10) to continue'}
+                <Zap className="h-4 w-4" strokeWidth={1.75} />
+                {rating ? 'save approach & claim +75 xp' : 'select a rating (1–10) to continue'}
               </button>
             </div>
           )}
@@ -754,11 +751,11 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
               <button
                 type="button"
                 onClick={handleSaveApproach}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-extrabold text-white shadow-lg"
-                style={{ background: 'linear-gradient(135deg, #F97316, #EA580C)' }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors hover:opacity-95"
+                style={{ backgroundColor: 'var(--accent-primary)' }}
               >
-                <Zap className="h-4 w-4" />
-                Save approach & claim +50 XP
+                <Zap className="h-4 w-4" strokeWidth={1.75} />
+                save approach & claim +50 xp
               </button>
             </div>
           )}
@@ -835,11 +832,11 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
               <button
                 type="button"
                 onClick={handleSaveApproach}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-extrabold text-white shadow-lg"
-                style={{ background: 'linear-gradient(135deg, #F97316, #EA580C)' }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors hover:opacity-95"
+                style={{ backgroundColor: 'var(--accent-primary)' }}
               >
-                <Zap className="h-4 w-4" />
-                Log the rep (+50 XP)
+                <Zap className="h-4 w-4" strokeWidth={1.75} />
+                log the rep (+50 xp)
               </button>
             </div>
           )}
@@ -876,11 +873,11 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
                 <button
                   type="button"
                   onClick={handleRunItBack}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-extrabold text-white shadow-lg"
-                  style={{ background: 'linear-gradient(135deg, #F97316, #EA580C)' }}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors hover:opacity-95"
+                  style={{ backgroundColor: 'var(--accent-primary)' }}
                 >
-                  <Flame className="h-4 w-4" />
-                  Run it back (restart timer)
+                  <Flame className="h-4 w-4" strokeWidth={1.75} />
+                  run it back (restart timer)
                 </button>
                 <button
                   type="button"

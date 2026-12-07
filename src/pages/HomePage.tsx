@@ -1,13 +1,11 @@
 import { useMemo } from 'react';
 import {
-  BellRing,
+  Bell,
   CheckCircle2,
   Circle,
   Flame,
   Plus,
-  Quote,
   Radar,
-  Sparkles,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
@@ -15,7 +13,6 @@ import {
   formatRelativeDate,
   formatShortDay,
   getLastNDays,
-  getTimeOfDayGreeting,
 } from '../lib/dates';
 import { getDailyChallenge, getDailyMotivation } from '../lib/motivation';
 import { APPROACH_OUTCOMES, type Approach, type NavTab } from '../types/models';
@@ -40,11 +37,10 @@ export function HomePage({
   const quota = data.settings.dailyQuota;
   const remaining = Math.max(0, quota - streakStats.todayCount);
   const progressRatio = Math.min(1, streakStats.todayCount / Math.max(1, quota));
-  const ringRadius = 46;
+  const ringRadius = 44;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference * (1 - progressRatio);
 
-  const greeting = getTimeOfDayGreeting();
   const motivation = getDailyMotivation(todayKey, data.settings.motivationStyle);
   const dailyChallenge = getDailyChallenge(todayKey);
   const challengeDone = data.completedChallengeDates.includes(todayKey);
@@ -74,40 +70,42 @@ export function HomePage({
   );
 
   const missionSubtext = streakStats.todayQuotaMet
-    ? 'Daily mission complete. Great work today.'
+    ? 'daily quota complete'
     : remaining === 1
-      ? '1 more conversation to complete today.'
-      : `${remaining} more conversations to complete today.`;
+      ? '1 more conversation to complete today'
+      : `${remaining} more conversations to complete today`;
 
   return (
     <div className="space-y-4">
-      {/* Greeting */}
-      <div>
-        <p className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
-          {greeting}{userName && userName !== 'Guest' ? `, ${userName}` : ''}
-        </p>
-        <h1 className="text-2xl font-extrabold">today’s mission</h1>
+      {/* Context Header */}
+      <div className="flex items-baseline justify-between gap-2">
+        <h1 className="text-xl font-semibold">today’s mission</h1>
+        {userName && userName !== 'Guest' && (
+          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {userName}
+          </span>
+        )}
       </div>
 
       {/* Daily Quota Reminder Banner */}
       {isQuotaReminderDue && !streakStats.todayQuotaMet && (
         <div
-          className="flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5"
+          className="flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5"
           style={{
-            backgroundColor: 'var(--accent-soft)',
+            backgroundColor: 'var(--bg-card)',
             borderColor: 'var(--accent-ring)',
           }}
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <BellRing className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-            <p className="text-xs font-semibold leading-snug">
-              {remaining} {remaining === 1 ? 'approach' : 'approaches'} left today!
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Bell className="h-4 w-4 shrink-0" strokeWidth={1.75} style={{ color: 'var(--accent-primary)' }} />
+            <p className="text-xs font-medium leading-snug tabular-nums">
+              {remaining} {remaining === 1 ? 'approach' : 'approaches'} left today
             </p>
           </div>
           <button
             type="button"
             onClick={onOpenLiveCoach}
-            className="shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold text-white"
+            className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:opacity-95"
             style={{ backgroundColor: 'var(--accent-primary)' }}
           >
             go now
@@ -115,71 +113,56 @@ export function HomePage({
         </div>
       )}
 
-      {/* Main Mission Card */}
+      {/* Main Mission Card (The Moment) */}
       <section
-        className="rounded-3xl border p-5 space-y-5"
+        className="rounded-2xl border p-5 space-y-5"
         style={{
           backgroundColor: 'var(--bg-card)',
           borderColor: streakStats.todayQuotaMet ? 'var(--accent-ring)' : 'var(--border-subtle)',
-          backgroundImage:
-            'radial-gradient(circle at 90% 10%, rgba(249, 115, 22, 0.14), transparent 55%)',
         }}
       >
         <div className="flex items-center gap-5">
-          {/* Compact Radial Ring */}
-          <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
-            <svg className="h-28 w-28 -rotate-90" viewBox="0 0 112 112" aria-hidden="true">
+          {/* Progress Ring */}
+          <div className="relative flex h-26 w-26 shrink-0 items-center justify-center">
+            <svg className="h-26 w-26 -rotate-90" viewBox="0 0 104 104" aria-hidden="true">
               <circle
-                cx="56"
-                cy="56"
+                cx="52"
+                cy="52"
                 r={ringRadius}
                 fill="none"
                 stroke="var(--border-strong)"
-                strokeWidth="9"
+                strokeWidth="7"
               />
               <circle
-                cx="56"
-                cy="56"
+                cx="52"
+                cy="52"
                 r={ringRadius}
                 fill="none"
-                stroke="url(#missionRingGrad)"
-                strokeWidth="9"
+                stroke="var(--accent-primary)"
+                strokeWidth="7"
                 strokeLinecap="round"
                 strokeDasharray={ringCircumference}
                 strokeDashoffset={ringOffset}
-                style={{ transition: 'stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1)' }}
+                style={{ transition: 'stroke-dashoffset 0.45s var(--ease-ui)' }}
               />
-              <defs>
-                <linearGradient id="missionRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#FDE047" />
-                  <stop offset="50%" stopColor="#F97316" />
-                  <stop offset="100%" stopColor="#EA580C" />
-                </linearGradient>
-              </defs>
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="font-display text-2xl font-extrabold leading-none">
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center tabular-nums">
+              <span className="font-display text-2xl font-semibold leading-none">
                 {streakStats.todayCount}
-                <span className="text-base font-bold" style={{ color: 'var(--text-muted)' }}>
+                <span className="text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
                   /{quota}
                 </span>
               </span>
-              <span className="mt-0.5 text-[10px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+              <span className="mt-1 text-[10px]" style={{ color: 'var(--text-muted)' }}>
                 done
               </span>
             </div>
           </div>
 
           <div className="min-w-0 space-y-1.5">
-            <div
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                color: 'var(--accent-primary)',
-              }}
-            >
-              <Flame className="h-3.5 w-3.5" />
-              {streakStats.currentStreak}-day streak
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums" style={{ color: 'var(--accent-primary)' }}>
+              <Flame className="h-4 w-4" strokeWidth={1.75} />
+              <span>{streakStats.currentStreak}-day streak</span>
             </div>
             <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               {missionSubtext}
@@ -187,141 +170,143 @@ export function HomePage({
           </div>
         </div>
 
-        {/* Big Mobile Thumb Actions */}
+        {/* Primary & Secondary Actions */}
         <div className="space-y-2">
           <button
             type="button"
             onClick={onOpenLiveCoach}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-extrabold text-white shadow-lg transition-transform active:scale-[0.98]"
-            style={{
-              background: 'linear-gradient(135deg, #F97316, #EA580C)',
-              boxShadow: '0 8px 24px rgba(249, 115, 22, 0.35)',
-            }}
+            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:opacity-95 active:scale-[0.99]"
+            style={{ backgroundColor: 'var(--accent-primary)' }}
           >
-            <Radar className="h-4 w-4 stroke-[2.5]" />
+            <Radar className="h-4 w-4" strokeWidth={1.75} />
             about to approach
           </button>
 
           <button
             type="button"
             onClick={onOpenApproachModal}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border py-3 text-xs font-bold transition-colors hover:bg-white/5"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition-colors hover:bg-white/5"
             style={{
               borderColor: 'var(--border-strong)',
               color: 'var(--text-primary)',
             }}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" strokeWidth={1.75} />
             log an approach
           </button>
         </div>
       </section>
 
-      {/* Simple 3-Stat Row */}
-      <section className="grid grid-cols-3 gap-2.5">
+      {/* Compact 3-Stat Row */}
+      <section className="grid grid-cols-3 gap-2">
         <CompactStat label="streak" value={`${streakStats.currentStreak}d`} accent />
         <CompactStat label="best" value={`${streakStats.longestStreak}d`} />
         <CompactStat label="total" value={String(data.approaches.length)} />
       </section>
 
-      {/* Daily Challenge & Mindset */}
+      {/* Daily Mindset & Challenge */}
       <section
-        className="rounded-3xl border p-4 space-y-3"
+        className="rounded-2xl border p-4 space-y-3"
         style={{
           backgroundColor: 'var(--bg-card)',
           borderColor: challengeDone ? 'var(--success)' : 'var(--border-subtle)',
         }}
       >
-        <div className="flex items-start gap-2.5">
-          <Quote className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent-amber)' }} />
-          <p className="text-xs font-semibold leading-relaxed">“{motivation}”</p>
-        </div>
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+          “{motivation}”
+        </p>
 
         <div
           className="flex items-center justify-between gap-3 border-t pt-3"
           style={{ borderColor: 'var(--border-subtle)' }}
         >
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold" style={{ color: 'var(--accent-primary)' }}>
-              <Sparkles className="h-3.5 w-3.5" />
-              daily challenge (+25 xp)
+            <div className="text-[11px] font-semibold tabular-nums" style={{ color: 'var(--text-muted)' }}>
+              daily challenge · +25 xp
             </div>
             <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-              {dailyChallenge.title}
+              {dailyChallenge.title.replace(/\.$/, '')}
             </p>
           </div>
           <button
             type="button"
             onClick={toggleDailyChallenge}
             aria-label={challengeDone ? 'Unmark daily challenge' : 'Complete daily challenge'}
-            className="shrink-0 rounded-xl p-2 transition-colors"
+            className="shrink-0 rounded-lg border p-2 transition-colors hover:bg-white/5"
             style={{
               backgroundColor: challengeDone ? 'var(--success-soft)' : 'var(--bg-input)',
+              borderColor: challengeDone ? 'var(--success)' : 'var(--border-subtle)',
               color: challengeDone ? 'var(--success)' : 'var(--text-muted)',
             }}
           >
-            {challengeDone ? <CheckCircle2 className="h-5 w-5" /> : <Circle className="h-5 w-5" />}
+            {challengeDone ? (
+              <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
+            ) : (
+              <Circle className="h-4 w-4" strokeWidth={1.75} />
+            )}
           </button>
         </div>
       </section>
 
-      {/* Compact 7-Day Activity */}
+      {/* 7-Day Activity */}
       <section
-        className="rounded-3xl border p-4"
+        className="rounded-2xl border p-4"
         style={{
           backgroundColor: 'var(--bg-card)',
           borderColor: 'var(--border-subtle)',
         }}
       >
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold">last 7 days</h2>
+          <h2 className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+            last 7 days
+          </h2>
           <button
             type="button"
             onClick={() => onNavigate('progress')}
-            className="text-xs font-semibold"
-            style={{ color: 'var(--accent-primary)' }}
+            className="text-xs font-medium transition-colors hover:underline"
+            style={{ color: 'var(--text-muted)' }}
           >
-            stats
+            full stats
           </button>
         </div>
-        <div className="grid grid-cols-7 gap-1.5 items-end h-28">
+        <div className="grid grid-cols-7 gap-2 items-end h-28">
           {weeklyDays.map((day) => {
             const heightPct =
-              day.count === 0 ? 8 : Math.max(18, Math.round((day.count / maxWeeklyCount) * 100));
+              day.count === 0 ? 6 : Math.max(16, Math.round((day.count / maxWeeklyCount) * 100));
             return (
-              <div key={day.key} className="flex flex-col items-center gap-1 h-full justify-end">
+              <div key={day.key} className="flex flex-col items-center gap-1.5 h-full justify-end">
                 <span
-                  className="text-[11px] font-bold"
+                  className="text-[11px] font-medium tabular-nums"
                   style={{
                     color: day.quotaMet
                       ? 'var(--accent-primary)'
                       : day.count > 0
-                        ? 'var(--text-primary)'
+                        ? 'var(--text-secondary)'
                         : 'var(--text-muted)',
                   }}
                 >
                   {day.count}
                 </span>
                 <div
-                  className="w-full max-w-[26px] flex-1 flex items-end rounded-lg p-0.5"
+                  className="w-full max-w-[24px] flex-1 flex items-end rounded-md p-0.5"
                   style={{ backgroundColor: 'var(--bg-input)' }}
                 >
                   <div
-                    className="w-full rounded-md"
+                    className="w-full rounded-sm"
                     style={{
                       height: `${heightPct}%`,
-                      background: day.quotaMet
-                        ? 'linear-gradient(180deg, #FBBF24, #F97316)'
+                      backgroundColor: day.quotaMet
+                        ? 'var(--accent-primary)'
                         : day.count > 0
-                          ? 'rgba(249, 115, 22, 0.45)'
+                          ? 'rgba(249, 115, 22, 0.35)'
                           : 'var(--border-subtle)',
                     }}
                   />
                 </div>
                 <span
-                  className="text-[10px] font-bold"
+                  className="text-[11px] font-medium"
                   style={{
-                    color: day.isToday ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                    color: day.isToday ? 'var(--text-primary)' : 'var(--text-muted)',
                   }}
                 >
                   {day.label}
@@ -335,19 +320,21 @@ export function HomePage({
       {/* Recent Activity */}
       {recentApproaches.length > 0 && (
         <section
-          className="rounded-3xl border p-4 space-y-2.5"
+          className="rounded-2xl border p-4 space-y-2"
           style={{
             backgroundColor: 'var(--bg-card)',
             borderColor: 'var(--border-subtle)',
           }}
         >
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold">recent</h2>
+          <div className="flex items-center justify-between pb-1">
+            <h2 className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+              recent
+            </h2>
             <button
               type="button"
               onClick={() => onNavigate('approaches')}
-              className="text-xs font-semibold"
-              style={{ color: 'var(--accent-primary)' }}
+              className="text-xs font-medium transition-colors hover:underline"
+              style={{ color: 'var(--text-muted)' }}
             >
               see all
             </button>
@@ -359,17 +346,17 @@ export function HomePage({
                 key={item.id}
                 type="button"
                 onClick={() => onEditApproach(item)}
-                className="w-full rounded-2xl border p-3 text-left transition-colors hover:bg-white/[0.03]"
+                className="w-full rounded-xl border px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.03]"
                 style={{
                   backgroundColor: 'var(--bg-input)',
                   borderColor: 'var(--border-subtle)',
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-bold">
-                    {item.personName || 'Anonymous'}
+                  <span className="truncate text-xs font-semibold">
+                    {item.personName || 'anonymous'}
                   </span>
-                  <span className="shrink-0 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                  <span className="shrink-0 text-[11px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                     {formatRelativeDate(item.timestamp)} · {formatDisplayTime(item.timestamp)}
                   </span>
                 </div>
@@ -397,19 +384,19 @@ function CompactStat({
 }) {
   return (
     <div
-      className="rounded-2xl border px-3 py-3 text-center"
+      className="rounded-xl border px-3 py-3 text-center"
       style={{
         backgroundColor: 'var(--bg-card)',
         borderColor: 'var(--border-subtle)',
       }}
     >
       <div
-        className="font-display text-xl font-extrabold leading-none"
+        className="font-display text-lg font-semibold leading-none tabular-nums"
         style={{ color: accent ? 'var(--accent-primary)' : 'var(--text-primary)' }}
       >
         {value}
       </div>
-      <div className="mt-1 text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+      <div className="mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
         {label}
       </div>
     </div>

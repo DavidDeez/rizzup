@@ -68,39 +68,39 @@ export function ProgressPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Progress & achievements</h1>
-        <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
-          Every conversation builds measurable social confidence.
+        <h1 className="text-xl font-semibold">progress</h1>
+        <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+          streaks, xp and milestones
         </p>
       </div>
 
       {/* Level & Confidence Hero */}
       <section className="grid grid-cols-1 gap-3.5">
         <div
-          className="rounded-3xl border p-6 space-y-4"
+          className="rounded-2xl border p-5 space-y-4"
           style={{
             backgroundColor: 'var(--bg-card)',
             borderColor: 'var(--border-subtle)',
-            backgroundImage:
-              'radial-gradient(circle at 95% 5%, rgba(249, 115, 22, 0.14), transparent 55%)',
           }}
         >
           <div className="flex items-center justify-between gap-4">
             <div>
-              <span className="text-xs font-semibold" style={{ color: 'var(--accent-primary)' }}>
-                Level {xpStats.level} · {xpStats.levelTitle}
+              <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                level {xpStats.level} · {xpStats.levelTitle}
               </span>
-              <div className="mt-1 font-display text-3xl font-extrabold tracking-tight">
-                {xpStats.totalXp.toLocaleString()} XP
+              <div className="mt-1 font-display text-2xl font-semibold tabular-nums">
+                {xpStats.totalXp.toLocaleString()} xp
               </div>
             </div>
             <div
-              className="flex h-12 w-12 items-center justify-center rounded-2xl"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border"
               style={{
-                background: 'linear-gradient(135deg, #F97316, #F59E0B)',
+                backgroundColor: 'var(--bg-input)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--accent-primary)',
               }}
             >
-              <Zap className="h-6 w-6 text-white" />
+              <Zap className="h-5 w-5" strokeWidth={1.75} />
             </div>
           </div>
 

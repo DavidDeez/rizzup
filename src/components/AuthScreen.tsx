@@ -48,7 +48,6 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           setError(remote.error);
           return;
         }
-        // Offline / local fallback if backend server isn't running
         const local = signUpLocal(name, email, password);
         if (!local.ok) {
           setError(local.error);
@@ -69,7 +68,6 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           setError(remote.error);
           return;
         }
-        // Offline / local fallback
         const local = logInLocal(email, password);
         if (!local.ok) {
           setError(local.error);
@@ -95,26 +93,26 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       style={{ backgroundColor: 'var(--bg-primary)' }}
     >
       <div
-        className="w-full max-w-sm rounded-3xl border p-6 shadow-2xl space-y-6"
+        className="w-full max-w-sm rounded-2xl border p-6 space-y-6"
         style={{
           backgroundColor: 'var(--bg-card)',
           borderColor: 'var(--border-subtle)',
         }}
       >
-        {/* Perpetually Burning Brand Header */}
+        {/* Brand Header */}
         <div className="flex flex-col items-center text-center">
           <div className="mb-3">
             <BurningFlameLogo size="lg" />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-wide">rizzup</h1>
+          <h1 className="text-2xl font-semibold">rizzup</h1>
           <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Stop overthinking. Start connecting.
+            stop overthinking, start connecting
           </p>
         </div>
 
         {/* Mode Switch */}
         <div
-          className="grid grid-cols-2 rounded-2xl p-1 border"
+          className="grid grid-cols-2 rounded-xl p-1 border"
           style={{
             backgroundColor: 'var(--bg-input)',
             borderColor: 'var(--border-subtle)',
@@ -126,10 +124,10 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               setMode('signup');
               setError('');
             }}
-            className="rounded-xl py-2 text-xs font-bold transition-colors"
+            className="rounded-lg py-2 text-xs font-semibold transition-colors"
             style={{
-              backgroundColor: mode === 'signup' ? 'var(--accent-primary)' : 'transparent',
-              color: mode === 'signup' ? '#ffffff' : 'var(--text-secondary)',
+              backgroundColor: mode === 'signup' ? 'var(--bg-card-hover)' : 'transparent',
+              color: mode === 'signup' ? 'var(--text-primary)' : 'var(--text-muted)',
             }}
           >
             sign up
@@ -140,10 +138,10 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               setMode('login');
               setError('');
             }}
-            className="rounded-xl py-2 text-xs font-bold transition-colors"
+            className="rounded-lg py-2 text-xs font-semibold transition-colors"
             style={{
-              backgroundColor: mode === 'login' ? 'var(--accent-primary)' : 'transparent',
-              color: mode === 'login' ? '#ffffff' : 'var(--text-secondary)',
+              backgroundColor: mode === 'login' ? 'var(--bg-card-hover)' : 'transparent',
+              color: mode === 'login' ? 'var(--text-primary)' : 'var(--text-muted)',
             }}
           >
             log in
@@ -151,10 +149,10 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <div
-              className="rounded-xl border px-3 py-2 text-xs font-medium"
+              className="rounded-lg border px-3 py-2 text-xs font-medium"
               style={{
                 backgroundColor: 'var(--danger-soft)',
                 borderColor: 'var(--danger)',
@@ -167,12 +165,13 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
 
           {mode === 'signup' && (
             <div className="space-y-1.5">
-              <label htmlFor="auth-name" className="text-xs font-semibold block" style={{ color: 'var(--text-secondary)' }}>
-                your name
+              <label htmlFor="auth-name" className="text-xs font-medium block" style={{ color: 'var(--text-secondary)' }}>
+                name
               </label>
               <div className="relative">
                 <User
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+                  strokeWidth={1.75}
                   style={{ color: 'var(--text-muted)' }}
                 />
                 <input
@@ -182,7 +181,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="David"
                   required
-                  className="w-full rounded-xl border py-2.5 pl-10 pr-3.5 text-sm"
+                  className="w-full rounded-lg border py-2.5 pl-9 pr-3 text-sm"
                   style={{
                     backgroundColor: 'var(--bg-input)',
                     borderColor: 'var(--border-subtle)',
@@ -194,12 +193,13 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           )}
 
           <div className="space-y-1.5">
-            <label htmlFor="auth-email" className="text-xs font-semibold block" style={{ color: 'var(--text-secondary)' }}>
+            <label htmlFor="auth-email" className="text-xs font-medium block" style={{ color: 'var(--text-secondary)' }}>
               email
             </label>
             <div className="relative">
               <Mail
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+                strokeWidth={1.75}
                 style={{ color: 'var(--text-muted)' }}
               />
               <input
@@ -209,7 +209,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className="w-full rounded-xl border py-2.5 pl-10 pr-3.5 text-sm"
+                className="w-full rounded-lg border py-2.5 pl-9 pr-3 text-sm"
                 style={{
                   backgroundColor: 'var(--bg-input)',
                   borderColor: 'var(--border-subtle)',
@@ -220,12 +220,13 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="auth-password" className="text-xs font-semibold block" style={{ color: 'var(--text-secondary)' }}>
+            <label htmlFor="auth-password" className="text-xs font-medium block" style={{ color: 'var(--text-secondary)' }}>
               password
             </label>
             <div className="relative">
               <Lock
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+                strokeWidth={1.75}
                 style={{ color: 'var(--text-muted)' }}
               />
               <input
@@ -236,7 +237,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 placeholder="••••••"
                 required
                 minLength={4}
-                className="w-full rounded-xl border py-2.5 pl-10 pr-3.5 text-sm"
+                className="w-full rounded-lg border py-2.5 pl-9 pr-3 text-sm"
                 style={{
                   backgroundColor: 'var(--bg-input)',
                   borderColor: 'var(--border-subtle)',
@@ -247,22 +248,22 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           </div>
 
           {mode === 'signup' && (
-            <div className="space-y-1.5 pt-1">
+            <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                <span className="font-medium" style={{ color: 'var(--text-secondary)' }}>
                   daily quota
                 </span>
-                <span className="font-bold" style={{ color: 'var(--accent-primary)' }}>
+                <span className="font-semibold tabular-nums" style={{ color: 'var(--accent-primary)' }}>
                   {dailyQuota} / day
                 </span>
               </div>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-4 gap-2">
                 {[1, 2, 3, 5].map((n) => (
                   <button
                     key={n}
                     type="button"
                     onClick={() => setDailyQuota(n)}
-                    className="rounded-xl border py-1.5 text-xs font-bold transition-colors"
+                    className="rounded-lg border py-2 text-xs font-semibold tabular-nums transition-colors"
                     style={{
                       backgroundColor: dailyQuota === n ? 'var(--accent-soft)' : 'var(--bg-input)',
                       borderColor:
@@ -280,29 +281,23 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-extrabold text-white shadow-lg transition-transform active:scale-[0.99] disabled:opacity-60"
-            style={{
-              background: 'linear-gradient(135deg, #F97316, #EA580C)',
-              boxShadow: '0 8px 24px rgba(249, 115, 22, 0.35)',
-            }}
+            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
+            style={{ backgroundColor: 'var(--accent-primary)' }}
           >
-            {loading ? 'please wait...' : mode === 'signup' ? 'create account' : 'log in'}
-            <ArrowRight className="h-4 w-4" />
+            {loading ? 'please wait' : mode === 'signup' ? 'create account' : 'log in'}
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </form>
 
-        <div className="pt-1 text-center space-y-2">
+        <div className="pt-1 text-center">
           <button
             type="button"
             onClick={handleGuest}
-            className="text-xs font-semibold hover:underline"
+            className="text-xs font-medium transition-colors hover:underline"
             style={{ color: 'var(--text-secondary)' }}
           >
             continue as guest
           </button>
-          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            Synced securely with your RIZZUP account.
-          </p>
         </div>
       </div>
     </div>

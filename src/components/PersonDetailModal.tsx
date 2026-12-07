@@ -390,10 +390,10 @@ export function PersonDetailModal({
                 onClose();
                 onLogApproachForPerson(person.id);
               }}
-              className="rounded-xl px-4 py-2 text-xs font-bold text-white"
-              style={{ background: 'linear-gradient(135deg, #F97316, #EA580C)' }}
+              className="rounded-xl px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-95"
+              style={{ backgroundColor: 'var(--accent-primary)' }}
             >
-              Log approach
+              log approach
             </button>
           </div>
         </div>
