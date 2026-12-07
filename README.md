@@ -1,0 +1,27 @@
+# RIZZUP
+
+**Stop overthinking. Start connecting.**
+
+RIZZUP is a gamified social-confidence and approach tracker built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, and Lucide icons. All data is stored privately on your device (`localStorage`) with JSON export/import and PWA support.
+
+## Features
+
+- **Daily Approach Mission & Real Streaks** — Local-timezone streak engine (default quota: 2 approaches/day, customizable in Settings) that accurately recalculates after edits or deletions.
+- **Fire Streak Celebration** — Framer Motion + CSS ember and rising flame celebration triggered on first daily quota completion, with escalating milestone variants for 3, 7, 14, 30, and 100-day streaks.
+- **Private People Tracker** — Lightweight dating CRM with statuses (*Approached*, *Talking*, *Planning a date*, *Dating*, *Stopped talking*), filters, search, evolving notes/interaction history, archiving, and permanent deletion of linked records.
+- **XP, Levels & Achievements** — Transparent XP system (+50 approach, +100 daily quota, +25 contact exchange, +25 daily challenge, +200 weekly challenge), 30-day consistency heatmap, and 9 unlockable achievements.
+- **Privacy & Portability** — 100% local persistence, dark/light mode, sound & animation toggles, JSON backup export/import, streak reset, and full data wipe.
+
+## Getting Started
+
+```bash
+npm install
+npm run dev
+```
+
+Build for production:
+
+```bash
+npm run build
+npm run preview
+```

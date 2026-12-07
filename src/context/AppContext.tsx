@@ -1,0 +1,640 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type {
+  Achievement,
+  AppData,
+  Approach,
+  ApproachOutcome,
+  CelebrationPayload,
+  Interaction,
+  InteractionType,
+  Person,
+  PersonStatus,
+  UserSettings,
+} from '../types/models';
+import {
+  clearAppData,
+  createInitialData,
+  generateId,
+  loadAppData,
+  parseImportedJson,
+  pickAvatarColor,
+  saveAppData,
+} from '../lib/storage';
+import { getTodayKey, toLocalDateKey } from '../lib/dates';
+import { computeStreakStats, getMilestoneTier, type StreakStats } from '../lib/streaks';
+import { XP_VALUES, computeXpStats, hasContactBonus, type XpStats } from '../lib/xp';
+import { computeAchievements } from '../lib/achievements';
+import { playChallengeSound, playLogSound, playStreakCelebrationSound } from '../lib/sounds';
+
+export interface LogApproachInput {
+  personId?: string;
+  personName?: string;
+  timestamp: string;
+  location?: string;
+  starter?: string;
+  notes?: string;
+  outcome: ApproachOutcome;
+}
+
+export interface AddPersonInput {
+  name: string;
+  whereMet?: string;
+  interests?: string;
+  notes?: string;
+  status: PersonStatus;
+  firstApproachedDate?: string;
+}
+
+interface AppContextValue {
+  data: AppData;
+  todayKey: string;
+  streakStats: StreakStats;
+  xpStats: XpStats;
+  achievements: Achievement[];
+  celebration: CelebrationPayload | null;
+  dismissCelebration: () => void;
+  logApproach: (input: LogApproachInput) => Approach;
+  updateApproach: (id: string, updates: Partial<LogApproachInput>) => void;
+  deleteApproach: (id: string) => void;
+  addPerson: (input: AddPersonInput) => Person;
+  updatePerson: (id: string, updates: Partial<Omit<Person, 'id' | 'interactions'>>) => void;
+  addPersonInteraction: (personId: string, type: InteractionType, summary: string, date?: string) => void;
+  deletePersonInteraction: (personId: string, interactionId: string) => void;
+  archivePerson: (id: string, archived: boolean) => void;
+  deletePerson: (id: string) => void;
+  toggleDailyChallenge: () => void;
+  updateSettings: (updates: Partial<UserSettings>) => void;
+  resetStreak: () => void;
+  exportDataJson: () => string;
+  importDataJson: (jsonText: string) => { ok: true } | { ok: false; error: string };
+  deleteAllData: () => void;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [data, setData] = useState<AppData>(() => loadAppData());
+  const [todayKey, setTodayKey] = useState<string>(() => getTodayKey());
+  const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
+
+  // Persist to localStorage on every state update
+  useEffect(() => {
+    saveAppData(data);
+  }, [data]);
+
+  // Keep local calendar day fresh across midnight
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      const current = getTodayKey();
+      setTodayKey((prev) => (prev === current ? prev : current));
+    }, 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  // Sync dark/light class & theme-color meta tag
+  useEffect(() => {
+    const root = document.documentElement;
+    if (data.settings.theme === 'light') {
+      root.classList.remove('dark');
+      root.classList.add('light');
+    } else {
+      root.classList.remove('light');
+      root.classList.add('dark');
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', data.settings.theme === 'light' ? '#f4f5f7' : '#101114');
+    }
+  }, [data.settings.theme]);
+
+  const streakStats = useMemo(
+    () =>
+      computeStreakStats(
+        data.approaches,
+        data.completedChallengeDates,
+        data.settings,
+        data.longestStreakRecord,
+        todayKey
+      ),
+    [data.approaches, data.completedChallengeDates, data.settings, data.longestStreakRecord, todayKey]
+  );
+
+  const xpStats = useMemo(
+    () =>
+      computeXpStats(
+        data.approaches,
+        streakStats.activityByDate,
+        data.settings,
+        streakStats.currentStreak,
+        todayKey
+      ),
+    [data.approaches, streakStats.activityByDate, data.settings, streakStats.currentStreak, todayKey]
+  );
+
+  const achievements = useMemo(
+    () =>
+      computeAchievements(
+        data.approaches.length,
+        streakStats.totalCompletedDays,
+        streakStats.longestStreak
+      ),
+    [data.approaches.length, streakStats.totalCompletedDays, streakStats.longestStreak]
+  );
+
+  const dismissCelebration = useCallback(() => {
+    setCelebration(null);
+  }, []);
+
+  const logApproach = useCallback(
+    (input: LogApproachInput): Approach => {
+      const nowIso = new Date().toISOString();
+      const approachId = generateId('app');
+      const timestamp = input.timestamp || nowIso;
+      const localDate = toLocalDateKey(timestamp);
+      const trimmedName = input.personName?.trim() || '';
+
+      let finalPersonId = input.personId;
+      let finalPersonName = trimmedName || undefined;
+
+      setData((prev) => {
+        let nextPeople = [...prev.people];
+
+        if (finalPersonId) {
+          const existing = nextPeople.find((p) => p.id === finalPersonId);
+          if (existing) {
+            finalPersonName = existing.name;
+            const summaryParts = [
+              input.location ? `At ${input.location}` : null,
+              input.notes?.trim() || input.starter?.trim() || 'Logged an approach',
+            ].filter(Boolean);
+
+            const interaction: Interaction = {
+              id: generateId('int'),
+              personId: existing.id,
+              date: timestamp,
+              type: 'approach',
+              summary: summaryParts.join(' — '),
+              approachId,
+            };
+
+            const latestDate =
+              new Date(timestamp).getTime() > new Date(existing.lastInteractionDate).getTime()
+                ? timestamp
+                : existing.lastInteractionDate;
+
+            nextPeople = nextPeople.map((p) =>
+              p.id === existing.id
+                ? {
+                    ...p,
+                    lastInteractionDate: latestDate,
+                    whereMet: p.whereMet || input.location?.trim() || undefined,
+                    archived: false,
+                    interactions: [interaction, ...p.interactions],
+                    updatedAt: nowIso,
+                  }
+                : p
+            );
+          } else {
+            finalPersonId = undefined;
+          }
+        } else if (trimmedName) {
+          // Create a new Person record automatically so the user can track her
+          const newPersonId = generateId('per');
+          finalPersonId = newPersonId;
+          finalPersonName = trimmedName;
+          const initialStatus: PersonStatus = hasContactBonus(input.outcome)
+            ? 'talking'
+            : 'approached';
+
+          const interaction: Interaction = {
+            id: generateId('int'),
+            personId: newPersonId,
+            date: timestamp,
+            type: 'approach',
+            summary: input.notes?.trim() || input.starter?.trim() || 'First approach',
+            approachId,
+          };
+
+          const newPerson: Person = {
+            id: newPersonId,
+            name: trimmedName,
+            avatarColor: pickAvatarColor(trimmedName + newPersonId),
+            firstApproachedDate: timestamp,
+            lastInteractionDate: timestamp,
+            whereMet: input.location?.trim() || undefined,
+            notes: input.notes?.trim() || undefined,
+            status: initialStatus,
+            archived: false,
+            interactions: [interaction],
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          };
+          nextPeople = [newPerson, ...nextPeople];
+        }
+
+        const newApproach: Approach = {
+          id: approachId,
+          personId: finalPersonId,
+          personName: finalPersonName,
+          timestamp,
+          localDate,
+          location: input.location?.trim() || undefined,
+          starter: input.starter?.trim() || undefined,
+          notes: input.notes?.trim() || undefined,
+          outcome: input.outcome,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+
+        const nextApproaches = [newApproach, ...prev.approaches];
+        const nextStreak = computeStreakStats(
+          nextApproaches,
+          prev.completedChallengeDates,
+          prev.settings,
+          prev.longestStreakRecord,
+          todayKey
+        );
+
+        const nextLongest = Math.max(prev.longestStreakRecord, nextStreak.longestStreak);
+        let nextCelebratedDates = prev.celebratedDates;
+
+        const shouldCelebrate =
+          localDate === todayKey &&
+          nextStreak.todayQuotaMet &&
+          !prev.celebratedDates.includes(todayKey);
+
+        if (shouldCelebrate) {
+          nextCelebratedDates = [...prev.celebratedDates, todayKey];
+          const milestone = getMilestoneTier(nextStreak.currentStreak);
+          playStreakCelebrationSound(prev.settings.soundEnabled, milestone !== null);
+          // Trigger overlay right after state commit
+          queueMicrotask(() => {
+            setCelebration({
+              streak: nextStreak.currentStreak,
+              quota: prev.settings.dailyQuota,
+              xpEarned: XP_VALUES.DAILY_QUOTA,
+              milestone,
+            });
+          });
+        } else {
+          playLogSound(prev.settings.soundEnabled);
+        }
+
+        return {
+          ...prev,
+          approaches: nextApproaches,
+          people: nextPeople,
+          celebratedDates: nextCelebratedDates,
+          longestStreakRecord: nextLongest,
+        };
+      });
+
+      return {
+        id: approachId,
+        personId: finalPersonId,
+        personName: finalPersonName,
+        timestamp,
+        localDate,
+        location: input.location?.trim() || undefined,
+        starter: input.starter?.trim() || undefined,
+        notes: input.notes?.trim() || undefined,
+        outcome: input.outcome,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+    },
+    [todayKey]
+  );
+
+  const updateApproach = useCallback((id: string, updates: Partial<LogApproachInput>) => {
+    const nowIso = new Date().toISOString();
+    setData((prev) => {
+      const target = prev.approaches.find((a) => a.id === id);
+      if (!target) return prev;
+
+      const nextTimestamp = updates.timestamp ?? target.timestamp;
+      const nextLocalDate = toLocalDateKey(nextTimestamp);
+
+      const updatedApproach: Approach = {
+        ...target,
+        personId: updates.personId !== undefined ? updates.personId : target.personId,
+        personName:
+          updates.personName !== undefined
+            ? updates.personName.trim() || undefined
+            : target.personName,
+        timestamp: nextTimestamp,
+        localDate: nextLocalDate,
+        location:
+          updates.location !== undefined ? updates.location.trim() || undefined : target.location,
+        starter:
+          updates.starter !== undefined ? updates.starter.trim() || undefined : target.starter,
+        notes: updates.notes !== undefined ? updates.notes.trim() || undefined : target.notes,
+        outcome: updates.outcome ?? target.outcome,
+        updatedAt: nowIso,
+      };
+
+      const nextApproaches = prev.approaches.map((a) => (a.id === id ? updatedApproach : a));
+      const nextPeople = prev.people.map((person) => {
+        if (person.id !== updatedApproach.personId) return person;
+        return {
+          ...person,
+          interactions: person.interactions.map((item) =>
+            item.approachId === id
+              ? {
+                  ...item,
+                  date: nextTimestamp,
+                  summary:
+                    updatedApproach.notes ||
+                    updatedApproach.starter ||
+                    (updatedApproach.location ? `At ${updatedApproach.location}` : item.summary),
+                }
+              : item
+          ),
+          updatedAt: nowIso,
+        };
+      });
+
+      return {
+        ...prev,
+        approaches: nextApproaches,
+        people: nextPeople,
+      };
+    });
+  }, []);
+
+  const deleteApproach = useCallback((id: string) => {
+    setData((prev) => ({
+      ...prev,
+      approaches: prev.approaches.filter((a) => a.id !== id),
+      people: prev.people.map((p) => ({
+        ...p,
+        interactions: p.interactions.filter((item) => item.approachId !== id),
+      })),
+    }));
+  }, []);
+
+  const addPerson = useCallback((input: AddPersonInput): Person => {
+    const nowIso = new Date().toISOString();
+    const id = generateId('per');
+    const firstDate = input.firstApproachedDate || nowIso;
+    const person: Person = {
+      id,
+      name: input.name.trim(),
+      avatarColor: pickAvatarColor(input.name + id),
+      firstApproachedDate: firstDate,
+      lastInteractionDate: firstDate,
+      whereMet: input.whereMet?.trim() || undefined,
+      interests: input.interests?.trim() || undefined,
+      notes: input.notes?.trim() || undefined,
+      status: input.status,
+      archived: false,
+      interactions: input.notes?.trim()
+        ? [
+            {
+              id: generateId('int'),
+              personId: id,
+              date: firstDate,
+              type: 'note',
+              summary: input.notes.trim(),
+            },
+          ]
+        : [],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    setData((prev) => ({
+      ...prev,
+      people: [person, ...prev.people],
+    }));
+
+    return person;
+  }, []);
+
+  const updatePerson = useCallback(
+    (id: string, updates: Partial<Omit<Person, 'id' | 'interactions'>>) => {
+      const nowIso = new Date().toISOString();
+      setData((prev) => {
+        const nextPeople = prev.people.map((p) =>
+          p.id === id
+            ? {
+                ...p,
+                ...updates,
+                name: updates.name !== undefined ? updates.name.trim() : p.name,
+                whereMet:
+                  updates.whereMet !== undefined
+                    ? updates.whereMet.trim() || undefined
+                    : p.whereMet,
+                interests:
+                  updates.interests !== undefined
+                    ? updates.interests.trim() || undefined
+                    : p.interests,
+                notes: updates.notes !== undefined ? updates.notes.trim() || undefined : p.notes,
+                updatedAt: nowIso,
+              }
+            : p
+        );
+
+        const updatedPerson = nextPeople.find((p) => p.id === id);
+        const nextApproaches =
+          updatedPerson && updates.name !== undefined
+            ? prev.approaches.map((a) =>
+                a.personId === id ? { ...a, personName: updatedPerson.name } : a
+              )
+            : prev.approaches;
+
+        return {
+          ...prev,
+          people: nextPeople,
+          approaches: nextApproaches,
+        };
+      });
+    },
+    []
+  );
+
+  const addPersonInteraction = useCallback(
+    (personId: string, type: InteractionType, summary: string, date?: string) => {
+      const trimmed = summary.trim();
+      if (!trimmed) return;
+      const nowIso = new Date().toISOString();
+      const interactionDate = date || nowIso;
+
+      setData((prev) => ({
+        ...prev,
+        people: prev.people.map((p) => {
+          if (p.id !== personId) return p;
+          const newInteraction: Interaction = {
+            id: generateId('int'),
+            personId,
+            date: interactionDate,
+            type,
+            summary: trimmed,
+          };
+          const latestDate =
+            new Date(interactionDate).getTime() > new Date(p.lastInteractionDate).getTime()
+              ? interactionDate
+              : p.lastInteractionDate;
+          return {
+            ...p,
+            lastInteractionDate: latestDate,
+            interactions: [newInteraction, ...p.interactions],
+            updatedAt: nowIso,
+          };
+        }),
+      }));
+    },
+    []
+  );
+
+  const deletePersonInteraction = useCallback((personId: string, interactionId: string) => {
+    setData((prev) => ({
+      ...prev,
+      people: prev.people.map((p) =>
+        p.id === personId
+          ? {
+              ...p,
+              interactions: p.interactions.filter((item) => item.id !== interactionId),
+              updatedAt: new Date().toISOString(),
+            }
+          : p
+      ),
+    }));
+  }, []);
+
+  const archivePerson = useCallback((id: string, archived: boolean) => {
+    setData((prev) => ({
+      ...prev,
+      people: prev.people.map((p) =>
+        p.id === id ? { ...p, archived, updatedAt: new Date().toISOString() } : p
+      ),
+    }));
+  }, []);
+
+  const deletePerson = useCallback((id: string) => {
+    // Permanently remove the person, all their notes/interactions, and all linked approach records
+    setData((prev) => ({
+      ...prev,
+      people: prev.people.filter((p) => p.id !== id),
+      approaches: prev.approaches.filter((a) => a.personId !== id),
+    }));
+  }, []);
+
+  const toggleDailyChallenge = useCallback(() => {
+    setData((prev) => {
+      const exists = prev.completedChallengeDates.includes(todayKey);
+      if (!exists) {
+        playChallengeSound(prev.settings.soundEnabled);
+      }
+      return {
+        ...prev,
+        completedChallengeDates: exists
+          ? prev.completedChallengeDates.filter((d) => d !== todayKey)
+          : [...prev.completedChallengeDates, todayKey],
+      };
+    });
+  }, [todayKey]);
+
+  const updateSettings = useCallback((updates: Partial<UserSettings>) => {
+    setData((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        ...updates,
+      },
+    }));
+  }, []);
+
+  const resetStreak = useCallback(() => {
+    setData((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        streakResetAt: new Date().toISOString(),
+      },
+      celebratedDates: prev.celebratedDates.filter((d) => d !== todayKey),
+    }));
+  }, [todayKey]);
+
+  const exportDataJson = useCallback(() => {
+    return JSON.stringify(data, null, 2);
+  }, [data]);
+
+  const importDataJson = useCallback(
+    (jsonText: string): { ok: true } | { ok: false; error: string } => {
+      const result = parseImportedJson(jsonText);
+      if (!result.ok) return result;
+      setData(result.data);
+      return { ok: true };
+    },
+    []
+  );
+
+  const deleteAllData = useCallback(() => {
+    clearAppData();
+    const fresh = createInitialData();
+    fresh.settings.onboardingCompleted = true;
+    setData(fresh);
+  }, []);
+
+  const value = useMemo<AppContextValue>(
+    () => ({
+      data,
+      todayKey,
+      streakStats,
+      xpStats,
+      achievements,
+      celebration,
+      dismissCelebration,
+      logApproach,
+      updateApproach,
+      deleteApproach,
+      addPerson,
+      updatePerson,
+      addPersonInteraction,
+      deletePersonInteraction,
+      archivePerson,
+      deletePerson,
+      toggleDailyChallenge,
+      updateSettings,
+      resetStreak,
+      exportDataJson,
+      importDataJson,
+      deleteAllData,
+    }),
+    [
+      data,
+      todayKey,
+      streakStats,
+      xpStats,
+      achievements,
+      celebration,
+      dismissCelebration,
+      logApproach,
+      updateApproach,
+      deleteApproach,
+      addPerson,
+      updatePerson,
+      addPersonInteraction,
+      deletePersonInteraction,
+      archivePerson,
+      deletePerson,
+      toggleDailyChallenge,
+      updateSettings,
+      resetStreak,
+      exportDataJson,
+      importDataJson,
+      deleteAllData,
+    ]
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp(): AppContextValue {
+  const ctx = useContext(AppContext);
+  if (!ctx) {
+    throw new Error('useApp must be used inside AppProvider');
+  }
+  return ctx;
+}

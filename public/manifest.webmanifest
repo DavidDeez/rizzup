@@ -1,0 +1,18 @@
+{
+  "name": "RIZZUP — Social Confidence Tracker",
+  "short_name": "RIZZUP",
+  "description": "Stop overthinking. Start connecting. Gamified social-confidence and approach tracker.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101114",
+  "theme_color": "#101114",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
