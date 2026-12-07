@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import type { Approach, NavTab, Person } from './types/models';
-import { getCurrentUser, logOutLocal, type AuthUser } from './lib/auth';
+import { getCurrentUser, logOutLocal, setSessionUser, type AuthUser } from './lib/auth';
+import {
+  isSupabaseConfigured,
+  supabaseFetchData,
+  supabaseGetSessionUser,
+  supabaseLogOut,
+} from './lib/supabase';
 import { getNotificationPermission, requestNotificationPermission } from './lib/notifications';
 import { AuthScreen } from './components/AuthScreen';
 import { Layout } from './components/Layout';
@@ -34,10 +40,28 @@ function getInitialTab(): NavTab {
 }
 
 function AppShell() {
-  const { data, celebration, dismissCelebration, updateSettings } = useApp();
+  const { data, celebration, dismissCelebration, updateSettings, hydrateFromServer } = useApp();
   const [user, setUser] = useState<AuthUser | null>(() => getCurrentUser());
   const [activeTab, setActiveTabState] = useState<NavTab>(() => getInitialTab());
   const [notifPromptOpen, setNotifPromptOpen] = useState(false);
+
+  // Sync active Supabase session on mount
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let cancelled = false;
+    void supabaseGetSessionUser().then(async (supaUser) => {
+      if (cancelled || !supaUser) return;
+      setSessionUser(supaUser);
+      setUser(supaUser);
+      const saved = await supabaseFetchData(supaUser.id);
+      if (!cancelled && saved) {
+        hydrateFromServer(saved);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrateFromServer]);
 
   const setActiveTab = (tab: NavTab) => {
     setActiveTabState(tab);
@@ -107,6 +131,7 @@ function AppShell() {
   }
 
   const handleLogOut = () => {
+    void supabaseLogOut();
     logOutLocal();
     setUser(null);
   };

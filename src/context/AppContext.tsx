@@ -22,6 +22,12 @@ import {
   saveAppData,
 } from '../lib/storage';
 import { apiFetchUserData, apiSaveUserData, getAuthToken } from '../lib/api';
+import {
+  isSupabaseConfigured,
+  supabaseFetchData,
+  supabaseGetSessionUser,
+  supabaseSaveData,
+} from '../lib/supabase';
 import { getTodayKey, toLocalDateKey } from '../lib/dates';
 import { computeStreakStats, getMilestoneTier, type StreakStats } from '../lib/streaks';
 import { XP_VALUES, computeXpStats, hasContactBonus, type XpStats } from '../lib/xp';
@@ -83,20 +89,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [todayKey, setTodayKey] = useState<string>(() => getTodayKey());
   const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
 
-  // Persist to localStorage & sync to backend when signed in
+  // Persist to localStorage & sync to Supabase / backend when signed in
   useEffect(() => {
     saveAppData(data);
-    if (!getAuthToken()) return;
+
     const syncTimer = window.setTimeout(() => {
-      void apiSaveUserData(data);
-    }, 450);
+      if (isSupabaseConfigured) {
+        void supabaseGetSessionUser().then((supaUser) => {
+          if (supaUser) {
+            void supabaseSaveData(supaUser.id, data);
+          }
+        });
+        return;
+      }
+      if (getAuthToken()) {
+        void apiSaveUserData(data);
+      }
+    }, 500);
+
     return () => window.clearTimeout(syncTimer);
   }, [data]);
 
-  // Hydrate from backend on initial mount if user has an active backend token
+  // Hydrate from Supabase or backend on initial mount
   useEffect(() => {
-    if (!getAuthToken()) return;
     let cancelled = false;
+
+    if (isSupabaseConfigured) {
+      void supabaseGetSessionUser().then(async (supaUser) => {
+        if (!supaUser || cancelled) return;
+        const serverData = await supabaseFetchData(supaUser.id);
+        if (!cancelled && serverData) {
+          setData(normalizeAppData(serverData));
+        }
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    if (!getAuthToken()) return;
     void apiFetchUserData().then((serverData) => {
       if (!cancelled && serverData) {
         setData(normalizeAppData(serverData));

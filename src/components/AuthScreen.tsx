@@ -8,6 +8,7 @@ import {
   type AuthUser,
 } from '../lib/auth';
 import { apiLogIn, apiSignUp } from '../lib/api';
+import { isSupabaseConfigured, supabaseLogIn, supabaseSignUp } from '../lib/supabase';
 import { useApp } from '../context/AppContext';
 import { BurningFlameLogo } from './BurningFlameLogo';
 
@@ -36,6 +37,20 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           ...data,
           settings: { ...data.settings, dailyQuota, onboardingCompleted: true },
         };
+
+        if (isSupabaseConfigured) {
+          const supa = await supabaseSignUp(name, email, password, initialPayload);
+          if (!supa.ok) {
+            setError(supa.error);
+            return;
+          }
+          setSessionUser(supa.user);
+          updateSettings({ dailyQuota, onboardingCompleted: true });
+          if (supa.data) hydrateFromServer(supa.data);
+          onAuthenticated(supa.user);
+          return;
+        }
+
         const remote = await apiSignUp(name, email, password, initialPayload);
         if (remote.ok) {
           setSessionUser(remote.user);
@@ -56,6 +71,19 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         updateSettings({ dailyQuota, onboardingCompleted: true });
         onAuthenticated(local.user);
       } else {
+        if (isSupabaseConfigured) {
+          const supa = await supabaseLogIn(email, password);
+          if (!supa.ok) {
+            setError(supa.error);
+            return;
+          }
+          setSessionUser(supa.user);
+          updateSettings({ onboardingCompleted: true });
+          if (supa.data) hydrateFromServer(supa.data);
+          onAuthenticated(supa.user);
+          return;
+        }
+
         const remote = await apiLogIn(email, password);
         if (remote.ok) {
           setSessionUser(remote.user);
@@ -234,9 +262,9 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••"
+                placeholder="min 6 characters"
                 required
-                minLength={4}
+                minLength={isSupabaseConfigured ? 6 : 4}
                 className="w-full rounded-lg border py-2.5 pl-9 pr-3 text-sm"
                 style={{
                   backgroundColor: 'var(--bg-input)',
