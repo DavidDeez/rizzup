@@ -14,8 +14,142 @@
       rel="stylesheet"
     />
     <title>RIZZUP — Stop overthinking. Start connecting.</title>
+    <style>
+      #initial-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 48px 24px;
+        background: #101114;
+        color: #f4f4f5;
+        font-family: 'Comfortaa', -apple-system, BlinkMacSystemFont, sans-serif;
+        transition: opacity 0.4s ease-out;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #initial-splash.splash-hide {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .sp-stage {
+        position: relative;
+        width: 196px;
+        height: 196px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sp-glow {
+        position: absolute;
+        inset: -26%;
+        border-radius: 9999px;
+        background: radial-gradient(circle, rgba(249, 115, 22, 0.5) 0%, rgba(251, 191, 36, 0.2) 42%, rgba(16, 17, 20, 0) 72%);
+        animation: spGlow 1.35s ease-in-out infinite;
+      }
+      .sp-layer {
+        position: absolute;
+        inset: 0;
+        transform-origin: 50% 92%;
+        will-change: transform;
+      }
+      .sp-outer { animation: spOuter 1.05s ease-in-out infinite; }
+      .sp-mid   { animation: spMid 0.8s ease-in-out infinite; }
+      .sp-inner { animation: spInner 0.62s ease-in-out infinite; }
+      .sp-spark {
+        position: absolute;
+        bottom: 28%;
+        border-radius: 9999px;
+        animation: spSpark var(--d, 1.3s) ease-out var(--dl, 0s) infinite;
+      }
+      @keyframes spGlow {
+        0%, 100% { transform: scale(0.9); opacity: 0.6; }
+        50% { transform: scale(1.18); opacity: 1; }
+      }
+      @keyframes spOuter {
+        0%, 100% { transform: scale(1, 1) skewX(0deg) rotate(0deg); }
+        20% { transform: scale(1.08, 1.15) skewX(-8deg) rotate(-3.5deg); }
+        44% { transform: scale(0.92, 1.02) skewX(8deg) rotate(3.5deg); }
+        68% { transform: scale(1.06, 0.94) skewX(-5deg) rotate(-2.5deg); }
+        86% { transform: scale(0.96, 1.11) skewX(5deg) rotate(2deg); }
+      }
+      @keyframes spMid {
+        0%, 100% { transform: scale(1, 1) skewX(0deg) translateY(0); }
+        26% { transform: scale(0.9, 1.18) skewX(9deg) translateY(-4px); }
+        54% { transform: scale(1.1, 0.94) skewX(-9deg) translateY(1px); }
+        80% { transform: scale(0.94, 1.12) skewX(6deg) translateY(-2px); }
+      }
+      @keyframes spInner {
+        0%, 100% { transform: scale(1, 1) skewX(0deg); opacity: 0.92; }
+        32% { transform: scale(1.14, 1.22) skewX(-7deg); opacity: 1; }
+        62% { transform: scale(0.88, 0.92) skewX(7deg); opacity: 0.85; }
+      }
+      @keyframes spSpark {
+        0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+        20% { opacity: 1; }
+        100% { transform: translate(var(--dx, 10px), -125px) scale(0.2); opacity: 0; }
+      }
+    </style>
   </head>
-  <body>
+  <body style="background:#101114;margin:0;">
+    <!-- Instant frame-0 dancing fire splash (starts before JS finishes loading) -->
+    <div id="initial-splash" onclick="this.classList.add('splash-hide')" aria-label="RIZZUP launch screen">
+      <div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div class="sp-stage">
+          <div class="sp-glow"></div>
+          <span class="sp-spark" style="left:36%;width:6px;height:6px;background:#FEF08A;box-shadow:0 0 10px #FEF08A;--dx:-16px;--d:1.35s;--dl:0s;"></span>
+          <span class="sp-spark" style="left:48%;width:7px;height:7px;background:#FDE047;box-shadow:0 0 10px #FDE047;--dx:6px;--d:1.2s;--dl:0.25s;"></span>
+          <span class="sp-spark" style="left:60%;width:6px;height:6px;background:#FB923C;box-shadow:0 0 10px #FB923C;--dx:18px;--d:1.45s;--dl:0.5s;"></span>
+          <span class="sp-spark" style="left:42%;width:5px;height:5px;background:#F97316;box-shadow:0 0 8px #F97316;--dx:-10px;--d:1.3s;--dl:0.75s;"></span>
+          <span class="sp-spark" style="left:55%;width:5px;height:5px;background:#FBBF24;box-shadow:0 0 8px #FBBF24;--dx:12px;--d:1.4s;--dl:0.95s;"></span>
+
+          <div class="sp-layer sp-outer">
+            <svg viewBox="0 0 128 140" width="100%" height="100%">
+              <defs>
+                <linearGradient id="spG1" x1="64" y1="6" x2="64" y2="132" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FDE047"/>
+                  <stop offset="42%" stop-color="#F97316"/>
+                  <stop offset="100%" stop-color="#DC2626"/>
+                </linearGradient>
+              </defs>
+              <path d="M66 6C66 6 102 38 102 76C102 104 85 125 64 132C43 125 26 104 26 76C26 58 35 42 45 31C45 45 52 53 52 53C52 31 66 6 66 6Z" fill="url(#spG1)"/>
+            </svg>
+          </div>
+          <div class="sp-layer sp-mid">
+            <svg viewBox="0 0 128 140" width="100%" height="100%">
+              <defs>
+                <linearGradient id="spG2" x1="64" y1="30" x2="64" y2="128" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FEF08A"/>
+                  <stop offset="52%" stop-color="#FB923C"/>
+                  <stop offset="100%" stop-color="#EA580C"/>
+                </linearGradient>
+              </defs>
+              <path d="M64 34C64 34 88 58 88 84C88 104 77 120 64 127C51 120 40 104 40 84C40 66 51 48 64 34Z" fill="url(#spG2)"/>
+            </svg>
+          </div>
+          <div class="sp-layer sp-inner">
+            <svg viewBox="0 0 128 140" width="100%" height="100%">
+              <defs>
+                <linearGradient id="spG3" x1="64" y1="60" x2="64" y2="124" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFBEB"/>
+                  <stop offset="55%" stop-color="#FDE047"/>
+                  <stop offset="100%" stop-color="#F97316"/>
+                </linearGradient>
+              </defs>
+              <path d="M64 60C64 60 78 75 78 92C78 106 72 117 64 122C56 117 50 106 50 92C50 78 56 67 64 60Z" fill="url(#spG3)"/>
+            </svg>
+          </div>
+        </div>
+        <div style="margin-top:16px;font-size:28px;font-weight:600;font-variant-caps:small-caps;letter-spacing:0.06em;">rizzup</div>
+      </div>
+      <div style="font-size:11px;color:#71717a;letter-spacing:0.02em;">developed by david olukayode</div>
+    </div>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

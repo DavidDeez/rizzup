@@ -22,7 +22,6 @@ import { SettingsModal } from './components/SettingsModal';
 import { FireStreakCelebration } from './components/FireStreakCelebration';
 import { LiveApproachCoachModal } from './components/LiveApproachCoachModal';
 import { NotificationPromptModal } from './components/NotificationPromptModal';
-import { LaunchSplash } from './components/LaunchSplash';
 
 const NOTIF_PROMPT_KEY = 'rizzup_notif_prompt_dismissed_v1';
 const ACTIVE_TAB_KEY = 'rizzup_active_tab_v1';
@@ -45,7 +44,22 @@ function AppShell() {
   const [user, setUser] = useState<AuthUser | null>(() => getCurrentUser());
   const [activeTab, setActiveTabState] = useState<NavTab>(() => getInitialTab());
   const [notifPromptOpen, setNotifPromptOpen] = useState(false);
-  const [splashVisible, setSplashVisible] = useState(true);
+
+  // Smoothly dismiss the instant frame-0 HTML dancing fire splash after React is ready
+  useEffect(() => {
+    const splash = document.getElementById('initial-splash');
+    if (!splash) return;
+    const fadeTimer = window.setTimeout(() => {
+      splash.classList.add('splash-hide');
+    }, 1500);
+    const removeTimer = window.setTimeout(() => {
+      splash.remove();
+    }, 1950);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(removeTimer);
+    };
+  }, []);
 
   // Sync active Supabase session on mount
   useEffect(() => {
@@ -129,12 +143,7 @@ function AppShell() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   if (!user) {
-    return (
-      <>
-        <LaunchSplash visible={splashVisible} onDone={() => setSplashVisible(false)} />
-        <AuthScreen onAuthenticated={(u) => setUser(u)} />
-      </>
-    );
+    return <AuthScreen onAuthenticated={(u) => setUser(u)} />;
   }
 
   const handleLogOut = () => {
@@ -167,7 +176,6 @@ function AppShell() {
 
   return (
     <>
-      <LaunchSplash visible={splashVisible} onDone={() => setSplashVisible(false)} />
       <Layout
         activeTab={activeTab}
         onSelectTab={setActiveTab}
