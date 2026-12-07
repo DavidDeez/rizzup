@@ -41,6 +41,7 @@ export function HomePage({
     isQuotaReminderDue,
     toggleDailyChallenge,
     activateStreakFreeze,
+    updateSettings,
   } = useApp();
 
   const quota = data.settings.dailyQuota;
@@ -285,6 +286,33 @@ export function HomePage({
             )}
           </button>
         </div>
+      </section>
+
+      {/* Daily Approach Quota */}
+      <section
+        className="rounded-2xl border p-4 space-y-2.5"
+        style={{
+          backgroundColor: 'var(--bg-card)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="home-daily-quota" className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+            daily approach quota
+          </label>
+          <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--accent-primary)' }}>
+            {quota} / day
+          </span>
+        </div>
+        <input
+          id="home-daily-quota"
+          type="range"
+          min={1}
+          max={10}
+          value={quota}
+          onChange={(e) => updateSettings({ dailyQuota: Number(e.target.value) })}
+          className="w-full accent-orange-500 cursor-pointer"
+        />
       </section>
 
       {/* 7-Day Activity */}
