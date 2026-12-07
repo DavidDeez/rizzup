@@ -210,7 +210,7 @@ export function PeoplePage({ onAddPerson, onSelectPerson }: PeoplePageProps) {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-3">
           {filtered.map((person) => {
             const statusMeta =
               PERSON_STATUSES.find((s) => s.value === person.status) || PERSON_STATUSES[0];

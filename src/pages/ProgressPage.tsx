@@ -75,7 +75,7 @@ export function ProgressPage() {
       </div>
 
       {/* Level & Confidence Hero */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <section className="grid grid-cols-1 gap-3.5">
         <div
           className="rounded-3xl border p-6 space-y-4"
           style={{
@@ -198,7 +198,7 @@ export function ProgressPage() {
       </section>
 
       {/* Core Stats Grid */}
-      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <section className="grid grid-cols-2 gap-2.5">
         <MetricCard label="Total approaches" value={String(data.approaches.length)} />
         <MetricCard label="Completion rate" value={`${streakStats.dailyCompletionRate}%`} />
         <MetricCard label="Current streak" value={`${streakStats.currentStreak}d`} accent />
@@ -236,7 +236,7 @@ export function ProgressPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-10 sm:grid-cols-15 gap-2">
+        <div className="grid grid-cols-10 gap-1.5">
           {last30Days.map((day) => (
             <div
               key={day.dateKey}
@@ -267,7 +267,7 @@ export function ProgressPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 gap-3">
           {achievements.map((ach) => {
             const Icon = ACHIEVEMENT_ICONS[ach.icon];
             const pct = Math.min(100, Math.round((ach.progress / Math.max(1, ach.target)) * 100));

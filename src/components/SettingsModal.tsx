@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Download,
   Flame,
+  LogOut,
   Moon,
   RotateCcw,
   ShieldCheck,
@@ -25,12 +26,16 @@ import {
   sendLocalNotification,
 } from '../lib/notifications';
 
+import type { AuthUser } from '../lib/auth';
+
 interface SettingsModalProps {
   open: boolean;
+  user: AuthUser | null;
+  onLogOut: () => void;
   onClose: () => void;
 }
 
-export function SettingsModal({ open, onClose }: SettingsModalProps) {
+export function SettingsModal({ open, user, onLogOut, onClose }: SettingsModalProps) {
   const {
     data,
     updateSettings,
@@ -159,6 +164,35 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
           </div>
 
           <div className="overflow-y-auto px-6 py-5 space-y-6">
+            {user && (
+              <div
+                className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3"
+                style={{
+                  backgroundColor: 'var(--bg-input)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-bold">{user.name}</div>
+                  <div className="truncate text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    {user.email}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onLogOut();
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors hover:bg-white/5"
+                  style={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  log out
+                </button>
+              </div>
+            )}
+
             {feedback && (
               <div
                 className="flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium"

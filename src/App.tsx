@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import type { Approach, NavTab, Person } from './types/models';
-import { Onboarding } from './components/Onboarding';
+import { getCurrentUser, logOutLocal, type AuthUser } from './lib/auth';
+import { AuthScreen } from './components/AuthScreen';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
 import { ApproachesPage } from './pages/ApproachesPage';
@@ -16,6 +17,7 @@ import { LiveApproachCoachModal } from './components/LiveApproachCoachModal';
 
 function AppShell() {
   const { data, celebration, dismissCelebration } = useApp();
+  const [user, setUser] = useState<AuthUser | null>(() => getCurrentUser());
   const [activeTab, setActiveTab] = useState<NavTab>('home');
 
   // Modals
@@ -30,9 +32,14 @@ function AppShell() {
 
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  if (!data.settings.onboardingCompleted) {
-    return <Onboarding />;
+  if (!user) {
+    return <AuthScreen onAuthenticated={(u) => setUser(u)} />;
   }
+
+  const handleLogOut = () => {
+    logOutLocal();
+    setUser(null);
+  };
 
   const openNewApproach = (personId?: string) => {
     setEditingApproach(null);
@@ -61,12 +68,11 @@ function AppShell() {
       <Layout
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        onOpenApproachModal={() => openNewApproach()}
-        onOpenLiveCoach={() => setLiveCoachOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
       >
         {activeTab === 'home' && (
           <HomePage
+            userName={user.name}
             onOpenApproachModal={() => openNewApproach()}
             onOpenLiveCoach={() => setLiveCoachOpen(true)}
             onEditApproach={openEditApproach}
@@ -119,7 +125,12 @@ function AppShell() {
         }}
       />
 
-      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <SettingsModal
+        open={settingsOpen}
+        user={user}
+        onLogOut={handleLogOut}
+        onClose={() => setSettingsOpen(false)}
+      />
 
       <LiveApproachCoachModal
         open={liveCoachOpen}

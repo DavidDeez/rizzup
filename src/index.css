@@ -54,15 +54,28 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-sans);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.02em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+input,
+textarea,
+select {
+  font-variant-caps: normal;
+  letter-spacing: normal;
 }
 
 h1,
 h2,
 h3,
+button,
+label,
 .font-display {
   font-family: var(--font-display);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.03em;
   overflow-wrap: break-word;
   min-width: 0;
 }
