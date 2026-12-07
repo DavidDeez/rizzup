@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
 
 interface BurningFlameLogoProps {
   size?: 'sm' | 'md' | 'lg';
@@ -28,10 +28,11 @@ export function BurningFlameLogo({ size = 'sm' }: BurningFlameLogoProps) {
       ];
 
   return (
-    <div
-      className={`relative flex shrink-0 items-center justify-center overflow-visible ${dim.wrap}`}
-      aria-hidden="true"
-    >
+    <MotionConfig reducedMotion="never">
+      <div
+        className={`relative flex shrink-0 items-center justify-center overflow-visible ${dim.wrap}`}
+        aria-hidden="true"
+      >
       {/* Pulsing heat glow directly behind the flame (no box) */}
       <motion.span
         className="pointer-events-none absolute inset-[-22%] rounded-full"
@@ -168,6 +169,7 @@ export function BurningFlameLogo({ size = 'sm' }: BurningFlameLogoProps) {
           fill={`url(#burnInner_${size})`}
         />
       </motion.svg>
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
