@@ -147,6 +147,7 @@ export interface AppData {
   people: Person[];
   completedChallengeDates: string[]; // YYYY-MM-DD[]
   celebratedDates: string[]; // YYYY-MM-DD[]
+  frozenDates: string[]; // YYYY-MM-DD[] earned streak-freeze rest days
   lastNotifiedSlot?: string; // YYYY-MM-DD-HH (for 4-hour reminder slots 8, 12, 16, 20)
   longestStreakRecord: number;
 }

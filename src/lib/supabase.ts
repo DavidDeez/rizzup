@@ -133,6 +133,21 @@ export async function supabaseLogOut(): Promise<void> {
   }
 }
 
+export async function supabaseResetPassword(
+  email: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!supabase) return { ok: false, error: 'Supabase is not configured.' };
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return { ok: false, error: 'Enter your email address first.' };
+  }
+  const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+    redirectTo: window.location.origin,
+  });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
 export async function supabaseFetchData(userId: string): Promise<AppData | null> {
   if (!supabase || !userId) return null;
   try {

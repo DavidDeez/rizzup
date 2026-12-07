@@ -6,8 +6,10 @@ import {
   Flame,
   Plus,
   Radar,
+  Snowflake,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { InstallAppBanner } from '../components/InstallAppBanner';
 import {
   formatDisplayTime,
   formatRelativeDate,
@@ -32,7 +34,14 @@ export function HomePage({
   onEditApproach,
   onNavigate,
 }: HomePageProps) {
-  const { data, todayKey, streakStats, isQuotaReminderDue, toggleDailyChallenge } = useApp();
+  const {
+    data,
+    todayKey,
+    streakStats,
+    isQuotaReminderDue,
+    toggleDailyChallenge,
+    activateStreakFreeze,
+  } = useApp();
 
   const quota = data.settings.dailyQuota;
   const remaining = Math.max(0, quota - streakStats.todayCount);
@@ -86,6 +95,9 @@ export function HomePage({
           </span>
         )}
       </div>
+
+      {/* Install on Phone Banner */}
+      <InstallAppBanner />
 
       {/* Daily Quota Reminder Banner */}
       {isQuotaReminderDue && !streakStats.todayQuotaMet && (
@@ -194,6 +206,33 @@ export function HomePage({
             <Plus className="h-4 w-4" strokeWidth={1.75} />
             log an approach
           </button>
+
+          {streakStats.todayFrozen ? (
+            <div
+              className="flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-medium"
+              style={{
+                backgroundColor: 'var(--bg-input)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <Snowflake className="h-3.5 w-3.5" strokeWidth={1.75} />
+              streak freeze active today
+            </div>
+          ) : !streakStats.todayQuotaMet && streakStats.freezesAvailable > 0 ? (
+            <button
+              type="button"
+              onClick={activateStreakFreeze}
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-medium transition-colors hover:bg-white/5"
+              style={{
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <Snowflake className="h-3.5 w-3.5" strokeWidth={1.75} />
+              use streak freeze ({streakStats.freezesAvailable} left)
+            </button>
+          ) : null}
         </div>
       </section>
 

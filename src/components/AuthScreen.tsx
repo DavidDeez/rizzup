@@ -8,7 +8,12 @@ import {
   type AuthUser,
 } from '../lib/auth';
 import { apiLogIn, apiSignUp } from '../lib/api';
-import { isSupabaseConfigured, supabaseLogIn, supabaseSignUp } from '../lib/supabase';
+import {
+  isSupabaseConfigured,
+  supabaseLogIn,
+  supabaseResetPassword,
+  supabaseSignUp,
+} from '../lib/supabase';
 import { useApp } from '../context/AppContext';
 import { BurningFlameLogo } from './BurningFlameLogo';
 
@@ -122,6 +127,26 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
     const guest = continueAsGuest();
     updateSettings({ onboardingCompleted: true });
     onAuthenticated(guest);
+  };
+
+  const handleForgotPassword = async () => {
+    setError('');
+    setInfo('');
+    if (!email.trim()) {
+      setError('Enter your email address above first.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await supabaseResetPassword(email);
+      if (!res.ok) {
+        setError(res.error);
+      } else {
+        setInfo('Password reset link sent. Check your email inbox.');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -322,6 +347,19 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 )}
               </button>
             </div>
+            {mode === 'login' && isSupabaseConfigured && (
+              <div className="flex justify-end pt-0.5">
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={loading}
+                  className="text-[11px] font-medium hover:underline disabled:opacity-50"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  forgot password?
+                </button>
+              </div>
+            )}
           </div>
 
           <button
@@ -335,7 +373,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           </button>
         </form>
 
-        <div className="pt-1 text-center">
+        <div className="pt-1 text-center space-y-3">
           <button
             type="button"
             onClick={handleGuest}
@@ -344,6 +382,16 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           >
             continue as guest
           </button>
+          <p
+            className="text-[11px]"
+            style={{
+              color: 'var(--text-muted)',
+              fontVariantCaps: 'normal',
+              letterSpacing: '0.01em',
+            }}
+          >
+            developed by david olukayode
+          </p>
         </div>
       </div>
     </div>

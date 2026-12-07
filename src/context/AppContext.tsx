@@ -74,6 +74,7 @@ interface AppContextValue {
   archivePerson: (id: string, archived: boolean) => void;
   deletePerson: (id: string) => void;
   toggleDailyChallenge: () => void;
+  activateStreakFreeze: () => void;
   updateSettings: (updates: Partial<UserSettings>) => void;
   resetStreak: () => void;
   exportDataJson: () => string;
@@ -170,9 +171,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         data.completedChallengeDates,
         data.settings,
         data.longestStreakRecord,
-        todayKey
+        todayKey,
+        data.frozenDates
       ),
-    [data.approaches, data.completedChallengeDates, data.settings, data.longestStreakRecord, todayKey]
+    [
+      data.approaches,
+      data.completedChallengeDates,
+      data.settings,
+      data.longestStreakRecord,
+      todayKey,
+      data.frozenDates,
+    ]
   );
 
   const xpStats = useMemo(
@@ -631,6 +640,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, [todayKey]);
 
+  const activateStreakFreeze = useCallback(() => {
+    setData((prev) => {
+      if (prev.frozenDates.includes(todayKey)) return prev;
+      const stats = computeStreakStats(
+        prev.approaches,
+        prev.completedChallengeDates,
+        prev.settings,
+        prev.longestStreakRecord,
+        todayKey,
+        prev.frozenDates
+      );
+      if (stats.todayQuotaMet || stats.freezesAvailable <= 0) return prev;
+      return {
+        ...prev,
+        frozenDates: [...prev.frozenDates, todayKey],
+      };
+    });
+  }, [todayKey]);
+
   const updateSettings = useCallback((updates: Partial<UserSettings>) => {
     setData((prev) => ({
       ...prev,
@@ -698,6 +726,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       archivePerson,
       deletePerson,
       toggleDailyChallenge,
+      activateStreakFreeze,
       updateSettings,
       resetStreak,
       exportDataJson,
@@ -724,6 +753,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       archivePerson,
       deletePerson,
       toggleDailyChallenge,
+      activateStreakFreeze,
       updateSettings,
       resetStreak,
       exportDataJson,

@@ -7,6 +7,8 @@ export interface StreakStats {
   longestStreak: number;
   todayCount: number;
   todayQuotaMet: boolean;
+  todayFrozen: boolean;
+  freezesAvailable: number;
   totalCompletedDays: number;
   dailyCompletionRate: number; // 0 - 100
   activityByDate: Record<string, DailyActivity>;
@@ -17,7 +19,8 @@ export function computeStreakStats(
   completedChallengeDates: string[],
   settings: UserSettings,
   longestStreakRecord: number,
-  todayKey: string = getTodayKey()
+  todayKey: string = getTodayKey(),
+  frozenDates: string[] = []
 ): StreakStats {
   const quota = Math.max(1, settings.dailyQuota || 2);
   const challengeSet = new Set(completedChallengeDates);
@@ -76,7 +79,8 @@ export function computeStreakStats(
     }
   }
 
-  // Compute active current streak (respecting optional resetTimestamp)
+  // Compute active current streak (respecting optional resetTimestamp and earned frozen rest days)
+  const frozenSet = new Set(frozenDates);
   const activeMetSet = new Set<string>();
   for (const [dateKey, count] of Object.entries(activeCounts)) {
     if (count >= quota) {
@@ -86,23 +90,28 @@ export function computeStreakStats(
 
   const todayCount = allCounts[todayKey] || 0;
   const todayQuotaMet = todayCount >= quota;
+  const todayFrozen = frozenSet.has(todayKey);
 
+  // A frozen day bridges consecutive active days without inflating completed mission days
   let currentStreak = 0;
   const yesterdayKey = addDays(todayKey, -1);
 
-  if (activeMetSet.has(todayKey)) {
+  if (activeMetSet.has(todayKey) || frozenSet.has(todayKey)) {
     let cursor = todayKey;
-    while (activeMetSet.has(cursor)) {
-      currentStreak += 1;
+    while (activeMetSet.has(cursor) || frozenSet.has(cursor)) {
+      if (activeMetSet.has(cursor)) currentStreak += 1;
       cursor = addDays(cursor, -1);
     }
-  } else if (activeMetSet.has(yesterdayKey)) {
+  } else if (activeMetSet.has(yesterdayKey) || frozenSet.has(yesterdayKey)) {
     let cursor = yesterdayKey;
-    while (activeMetSet.has(cursor)) {
-      currentStreak += 1;
+    while (activeMetSet.has(cursor) || frozenSet.has(cursor)) {
+      if (activeMetSet.has(cursor)) currentStreak += 1;
       cursor = addDays(cursor, -1);
     }
   }
+
+  const freezesEarned = Math.floor(metDateKeys.length / 7);
+  const freezesAvailable = Math.max(0, freezesEarned - frozenDates.length);
 
   // Compute longest streak across all historical met days
   metDateKeys.sort();
@@ -145,6 +154,8 @@ export function computeStreakStats(
     longestStreak,
     todayCount,
     todayQuotaMet,
+    todayFrozen,
+    freezesAvailable,
     totalCompletedDays: metDateKeys.length,
     dailyCompletionRate,
     activityByDate,

@@ -22,6 +22,7 @@ export function createInitialData(): AppData {
     people: [],
     completedChallengeDates: [],
     celebratedDates: [],
+    frozenDates: [],
     longestStreakRecord: 0,
   };
 }
@@ -108,6 +109,7 @@ export function normalizeAppData(input: Partial<AppData>): AppData {
       ? input.completedChallengeDates
       : [],
     celebratedDates: Array.isArray(input.celebratedDates) ? input.celebratedDates : [],
+    frozenDates: Array.isArray(input.frozenDates) ? input.frozenDates : [],
     lastNotifiedSlot: typeof input.lastNotifiedSlot === 'string' ? input.lastNotifiedSlot : undefined,
     longestStreakRecord: Number(input.longestStreakRecord) || 0,
   };
