@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import type { Approach, NavTab, Person } from './types/models';
 import { getCurrentUser, logOutLocal, setSessionUser, type AuthUser } from './lib/auth';
@@ -9,19 +9,44 @@ import {
   supabaseLogOut,
 } from './lib/supabase';
 import { getNotificationPermission, requestNotificationPermission } from './lib/notifications';
+import { registerWebPushSubscription } from './lib/push';
 import { AuthScreen } from './components/AuthScreen';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
-import { ApproachesPage } from './pages/ApproachesPage';
-import { PeoplePage } from './pages/PeoplePage';
-import { ProgressPage } from './pages/ProgressPage';
-import { ApproachModal } from './components/ApproachModal';
-import { PersonFormModal } from './components/PersonFormModal';
-import { PersonDetailModal } from './components/PersonDetailModal';
-import { SettingsModal } from './components/SettingsModal';
-import { FireStreakCelebration } from './components/FireStreakCelebration';
-import { LiveApproachCoachModal } from './components/LiveApproachCoachModal';
 import { NotificationPromptModal } from './components/NotificationPromptModal';
+
+// Code-split secondary pages & heavy modals for fast mobile first load
+const ApproachesPage = lazy(() =>
+  import('./pages/ApproachesPage').then((m) => ({ default: m.ApproachesPage }))
+);
+const PeoplePage = lazy(() =>
+  import('./pages/PeoplePage').then((m) => ({ default: m.PeoplePage }))
+);
+const ProgressPage = lazy(() =>
+  import('./pages/ProgressPage').then((m) => ({ default: m.ProgressPage }))
+);
+const ApproachModal = lazy(() =>
+  import('./components/ApproachModal').then((m) => ({ default: m.ApproachModal }))
+);
+const PersonFormModal = lazy(() =>
+  import('./components/PersonFormModal').then((m) => ({ default: m.PersonFormModal }))
+);
+const PersonDetailModal = lazy(() =>
+  import('./components/PersonDetailModal').then((m) => ({ default: m.PersonDetailModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const FireStreakCelebration = lazy(() =>
+  import('./components/FireStreakCelebration').then((m) => ({
+    default: m.FireStreakCelebration,
+  }))
+);
+const LiveApproachCoachModal = lazy(() =>
+  import('./components/LiveApproachCoachModal').then((m) => ({
+    default: m.LiveApproachCoachModal,
+  }))
+);
 
 const NOTIF_PROMPT_KEY = 'rizzup_notif_prompt_dismissed_v1';
 const ACTIVE_TAB_KEY = 'rizzup_active_tab_v1';
@@ -37,6 +62,14 @@ function getInitialTab(): NavTab {
     // ignore storage errors
   }
   return 'home';
+}
+
+function TabFallback() {
+  return (
+    <div className="py-12 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
+      loading...
+    </div>
+  );
 }
 
 function AppShell() {
@@ -61,7 +94,7 @@ function AppShell() {
     };
   }, []);
 
-  // Sync active Supabase session on mount
+  // Sync active Supabase session & Web Push subscription on mount
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     let cancelled = false;
@@ -72,6 +105,9 @@ function AppShell() {
       const saved = await supabaseFetchData(supaUser.id);
       if (!cancelled && saved) {
         hydrateFromServer(saved);
+      }
+      if (getNotificationPermission() === 'granted') {
+        void registerWebPushSubscription(supaUser.id);
       }
     });
     return () => {
@@ -122,6 +158,9 @@ function AppShell() {
     const perm = await requestNotificationPermission();
     if (perm === 'granted') {
       updateSettings({ notificationsEnabled: true });
+      if (user && !user.isGuest) {
+        void registerWebPushSubscription(user.id);
+      }
     }
   };
 
@@ -191,68 +230,84 @@ function AppShell() {
           />
         )}
 
-        {activeTab === 'approaches' && (
-          <ApproachesPage
-            onOpenApproachModal={() => openNewApproach()}
-            onEditApproach={openEditApproach}
-            onOpenPerson={(personId) => setSelectedPersonId(personId)}
-          />
-        )}
+        <Suspense fallback={<TabFallback />}>
+          {activeTab === 'approaches' && (
+            <ApproachesPage
+              onOpenApproachModal={() => openNewApproach()}
+              onEditApproach={openEditApproach}
+              onOpenPerson={(personId) => setSelectedPersonId(personId)}
+            />
+          )}
 
-        {activeTab === 'people' && (
-          <PeoplePage
-            onAddPerson={openNewPerson}
-            onSelectPerson={(personId) => setSelectedPersonId(personId)}
-          />
-        )}
+          {activeTab === 'people' && (
+            <PeoplePage
+              onAddPerson={openNewPerson}
+              onSelectPerson={(personId) => setSelectedPersonId(personId)}
+            />
+          )}
 
-        {activeTab === 'progress' && <ProgressPage />}
+          {activeTab === 'progress' && <ProgressPage />}
+        </Suspense>
       </Layout>
 
-      <ApproachModal
-        open={approachModalOpen}
-        editingApproach={editingApproach}
-        preselectedPersonId={preselectedPersonId}
-        onClose={() => {
-          setApproachModalOpen(false);
-          setEditingApproach(null);
-          setPreselectedPersonId(null);
-        }}
-      />
+      <Suspense fallback={null}>
+        {approachModalOpen && (
+          <ApproachModal
+            open={approachModalOpen}
+            editingApproach={editingApproach}
+            preselectedPersonId={preselectedPersonId}
+            onClose={() => {
+              setApproachModalOpen(false);
+              setEditingApproach(null);
+              setPreselectedPersonId(null);
+            }}
+          />
+        )}
 
-      <PersonDetailModal
-        personId={selectedPersonId}
-        onClose={() => setSelectedPersonId(null)}
-        onEdit={(person) => openEditPerson(person)}
-        onLogApproachForPerson={(personId) => openNewApproach(personId)}
-      />
+        {selectedPersonId && (
+          <PersonDetailModal
+            personId={selectedPersonId}
+            onClose={() => setSelectedPersonId(null)}
+            onEdit={(person) => openEditPerson(person)}
+            onLogApproachForPerson={(personId) => openNewApproach(personId)}
+          />
+        )}
 
-      <PersonFormModal
-        open={personFormOpen}
-        editingPerson={editingPerson}
-        onClose={() => {
-          setPersonFormOpen(false);
-          setEditingPerson(null);
-        }}
-      />
+        {personFormOpen && (
+          <PersonFormModal
+            open={personFormOpen}
+            editingPerson={editingPerson}
+            onClose={() => {
+              setPersonFormOpen(false);
+              setEditingPerson(null);
+            }}
+          />
+        )}
 
-      <SettingsModal
-        open={settingsOpen}
-        user={user}
-        onLogOut={handleLogOut}
-        onClose={() => setSettingsOpen(false)}
-      />
+        {settingsOpen && (
+          <SettingsModal
+            open={settingsOpen}
+            user={user}
+            onLogOut={handleLogOut}
+            onClose={() => setSettingsOpen(false)}
+          />
+        )}
 
-      <LiveApproachCoachModal
-        open={liveCoachOpen}
-        onClose={() => setLiveCoachOpen(false)}
-      />
+        {liveCoachOpen && (
+          <LiveApproachCoachModal
+            open={liveCoachOpen}
+            onClose={() => setLiveCoachOpen(false)}
+          />
+        )}
 
-      <FireStreakCelebration
-        payload={celebration}
-        animationsEnabled={data.settings.animationsEnabled}
-        onContinue={dismissCelebration}
-      />
+        {celebration && (
+          <FireStreakCelebration
+            payload={celebration}
+            animationsEnabled={data.settings.animationsEnabled}
+            onContinue={dismissCelebration}
+          />
+        )}
+      </Suspense>
 
       <NotificationPromptModal
         open={notifPromptOpen}

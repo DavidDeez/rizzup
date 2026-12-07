@@ -25,6 +25,7 @@ import {
   requestNotificationPermission,
   sendLocalNotification,
 } from '../lib/notifications';
+import { registerWebPushSubscription } from '../lib/push';
 
 import type { AuthUser } from '../lib/auth';
 
@@ -65,6 +66,9 @@ export function SettingsModal({ open, user, onLogOut, onClose }: SettingsModalPr
     setNotifPermission(perm);
     if (perm === 'granted') {
       updateSettings({ notificationsEnabled: true });
+      if (user && !user.isGuest) {
+        void registerWebPushSubscription(user.id);
+      }
       setFeedback({ type: 'success', text: 'Daily quota notifications enabled.' });
     } else if (perm === 'unsupported') {
       updateSettings({ notificationsEnabled: true });
