@@ -2,8 +2,11 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { AppData } from '../types/models';
 import type { AuthUser } from './auth';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const supabaseUrl =
+  import.meta.env.VITE_SUPABASE_URL || 'https://rmenbmvzquvzcfjbipoe.supabase.co';
+const supabaseKey =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  'sb_publishable_Ed_uSMX2D39XY206bsgybg_0ClA0YUf';
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseKey);
 

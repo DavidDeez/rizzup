@@ -41,6 +41,9 @@ export async function apiSignUp(
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
+      if (res.status === 404 || res.status === 405) {
+        return { ok: false, error: 'Backend unavailable.', networkError: true };
+      }
       return { ok: false, error: body.error || 'Could not create account.' };
     }
     setAuthToken(body.token);
@@ -65,6 +68,9 @@ export async function apiLogIn(
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
+      if (res.status === 404 || res.status === 405) {
+        return { ok: false, error: 'Backend unavailable.', networkError: true };
+      }
       return { ok: false, error: body.error || 'Invalid email or password.' };
     }
     setAuthToken(body.token);
