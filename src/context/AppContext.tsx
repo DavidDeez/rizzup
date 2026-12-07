@@ -34,6 +34,7 @@ import { XP_VALUES, computeXpStats, hasContactBonus, type XpStats } from '../lib
 import { computeAchievements } from '../lib/achievements';
 import { playChallengeSound, playLogSound, playStreakCelebrationSound } from '../lib/sounds';
 import { getActiveReminderSlot, sendLocalNotification } from '../lib/notifications';
+import type { InAppAlert } from '../components/InAppAlertPopup';
 
 export interface LogApproachInput {
   personId?: string;
@@ -63,6 +64,9 @@ interface AppContextValue {
   achievements: Achievement[];
   celebration: CelebrationPayload | null;
   dismissCelebration: () => void;
+  inAppAlert: InAppAlert | null;
+  triggerInAppAlert: (title: string, body: string) => void;
+  dismissInAppAlert: () => void;
   isQuotaReminderDue: boolean;
   logApproach: (input: LogApproachInput) => Approach;
   updateApproach: (id: string, updates: Partial<LogApproachInput>) => void;
@@ -89,6 +93,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<AppData>(() => loadAppData());
   const [todayKey, setTodayKey] = useState<string>(() => getTodayKey());
   const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
+  const [inAppAlert, setInAppAlert] = useState<InAppAlert | null>(null);
+
+  const triggerInAppAlert = useCallback((title: string, body: string) => {
+    setInAppAlert({ id: Date.now(), title, body });
+  }, []);
+
+  const dismissInAppAlert = useCallback(() => {
+    setInAppAlert(null);
+  }, []);
 
   // Persist to localStorage & sync to Supabase / backend when signed in
   useEffect(() => {
@@ -222,14 +235,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         data.lastNotifiedSlot !== slot
       ) {
         const remaining = Math.max(1, data.settings.dailyQuota - streakStats.todayCount);
-        void sendLocalNotification(
-          'RIZZUP Daily Quota',
-          `${streakStats.todayCount}/${data.settings.dailyQuota} approaches done today. ${remaining} left to keep your ${streakStats.currentStreak}-day streak going.`
-        ).then((sent) => {
-          if (sent) {
-            setData((prev) => ({ ...prev, lastNotifiedSlot: slot }));
-          }
-        });
+        const title = 'RIZZUP Daily Quota';
+        const body = `${streakStats.todayCount}/${data.settings.dailyQuota} approaches done today. ${remaining} left to keep your ${streakStats.currentStreak}-day streak going.`;
+        triggerInAppAlert(title, body);
+        setData((prev) => ({ ...prev, lastNotifiedSlot: slot }));
+        void sendLocalNotification(title, body);
       }
     };
 
@@ -716,6 +726,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       achievements,
       celebration,
       dismissCelebration,
+      inAppAlert,
+      triggerInAppAlert,
+      dismissInAppAlert,
       isQuotaReminderDue,
       logApproach,
       updateApproach,
@@ -743,6 +756,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       achievements,
       celebration,
       dismissCelebration,
+      inAppAlert,
+      triggerInAppAlert,
+      dismissInAppAlert,
       isQuotaReminderDue,
       logApproach,
       updateApproach,

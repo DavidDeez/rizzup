@@ -14,6 +14,7 @@ import { AuthScreen } from './components/AuthScreen';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
 import { NotificationPromptModal } from './components/NotificationPromptModal';
+import { InAppAlertPopup } from './components/InAppAlertPopup';
 
 // Code-split secondary pages & heavy modals for fast mobile first load
 const ApproachesPage = lazy(() =>
@@ -73,7 +74,15 @@ function TabFallback() {
 }
 
 function AppShell() {
-  const { data, celebration, dismissCelebration, updateSettings, hydrateFromServer } = useApp();
+  const {
+    data,
+    celebration,
+    dismissCelebration,
+    inAppAlert,
+    dismissInAppAlert,
+    updateSettings,
+    hydrateFromServer,
+  } = useApp();
   const [user, setUser] = useState<AuthUser | null>(() => getCurrentUser());
   const [activeTab, setActiveTabState] = useState<NavTab>(() => getInitialTab());
   const [notifPromptOpen, setNotifPromptOpen] = useState(false);
@@ -390,6 +399,15 @@ function AppShell() {
         open={notifPromptOpen}
         onAllow={handleAllowNotifications}
         onDismiss={handleDismissNotifications}
+      />
+
+      <InAppAlertPopup
+        alert={inAppAlert}
+        onDismiss={dismissInAppAlert}
+        onAction={() => {
+          setSettingsOpen(false);
+          setLiveCoachOpen(true);
+        }}
       />
     </>
   );

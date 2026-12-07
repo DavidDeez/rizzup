@@ -44,6 +44,7 @@ export function SettingsModal({ open, user, onLogOut, onClose }: SettingsModalPr
     exportDataJson,
     importDataJson,
     deleteAllData,
+    triggerInAppAlert,
   } = useApp();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -85,17 +86,17 @@ export function SettingsModal({ open, user, onLogOut, onClose }: SettingsModalPr
   };
 
   const handleTestNotification = async () => {
-    const sent = await sendLocalNotification(
-      'RIZZUP Daily Quota',
-      `You have a daily target of ${settings.dailyQuota} approaches. Step up and keep your streak alive.`
-    );
+    const title = 'RIZZUP Daily Quota';
+    const body = `You have a daily target of ${settings.dailyQuota} approaches. Step up and keep your streak alive.`;
+    triggerInAppAlert(title, body);
+    const sent = await sendLocalNotification(title, body);
     setNotifPermission(getNotificationPermission());
     if (sent) {
-      setFeedback({ type: 'success', text: 'Test notification sent.' });
+      setFeedback({ type: 'success', text: 'Test popup & notification sent.' });
     } else {
       setFeedback({
-        type: 'error',
-        text: 'Notifications are blocked by your browser or phone settings. Enable them for this site and try again.',
+        type: 'success',
+        text: 'On-screen popup shown (OS notifications are blocked in phone settings).',
       });
     }
   };
