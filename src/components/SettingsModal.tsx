@@ -84,17 +84,18 @@ export function SettingsModal({ open, user, onLogOut, onClose }: SettingsModalPr
     }
   };
 
-  const handleTestNotification = () => {
-    const sent = sendLocalNotification(
-      'RIZZUP — Daily Quota Check',
-      `You have a daily target of ${settings.dailyQuota} approaches. Step up and keep your streak alive!`
+  const handleTestNotification = async () => {
+    const sent = await sendLocalNotification(
+      'RIZZUP Daily Quota',
+      `You have a daily target of ${settings.dailyQuota} approaches. Step up and keep your streak alive.`
     );
+    setNotifPermission(getNotificationPermission());
     if (sent) {
       setFeedback({ type: 'success', text: 'Test notification sent.' });
     } else {
       setFeedback({
         type: 'error',
-        text: 'Enable browser notification permission first to test alerts.',
+        text: 'Notifications are blocked by your browser or phone settings. Enable them for this site and try again.',
       });
     }
   };

@@ -222,13 +222,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         data.lastNotifiedSlot !== slot
       ) {
         const remaining = Math.max(1, data.settings.dailyQuota - streakStats.todayCount);
-        const sent = sendLocalNotification(
+        void sendLocalNotification(
           'RIZZUP Daily Quota',
           `${streakStats.todayCount}/${data.settings.dailyQuota} approaches done today. ${remaining} left to keep your ${streakStats.currentStreak}-day streak going.`
-        );
-        if (sent) {
-          setData((prev) => ({ ...prev, lastNotifiedSlot: slot }));
-        }
+        ).then((sent) => {
+          if (sent) {
+            setData((prev) => ({ ...prev, lastNotifiedSlot: slot }));
+          }
+        });
       }
     };
 

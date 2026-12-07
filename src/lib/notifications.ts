@@ -22,17 +22,43 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   }
 }
 
-export function sendLocalNotification(title: string, body: string): boolean {
+/**
+ * Sends a notification reliably on both mobile (Android Chrome / iOS PWA via
+ * ServiceWorkerRegistration.showNotification) and desktop (new Notification).
+ */
+export async function sendLocalNotification(title: string, body: string): Promise<boolean> {
   if (typeof window === 'undefined' || !('Notification' in window)) return false;
-  if (Notification.permission !== 'granted') return false;
+
+  let perm: NotificationPermissionState = Notification.permission;
+  if (perm === 'default') {
+    perm = await requestNotificationPermission();
+  }
+  if (perm !== 'granted') return false;
+
+  const options: NotificationOptions = {
+    body,
+    icon: '/app-icon.svg',
+    badge: '/app-icon.svg',
+    tag: `rizzup-alert-${Date.now()}`,
+  };
+
+  // Mobile Chrome & PWAs require ServiceWorkerRegistration.showNotification()
+  if ('serviceWorker' in navigator) {
+    try {
+      const reg =
+        (await navigator.serviceWorker.getRegistration()) ||
+        (await navigator.serviceWorker.register('/sw.js'));
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(title, options);
+        return true;
+      }
+    } catch {
+      // Fall through to window.Notification
+    }
+  }
 
   try {
-    new Notification(title, {
-      body,
-      icon: '/icon.svg',
-      badge: '/icon.svg',
-      tag: 'rizzup-daily-quota',
-    });
+    new Notification(title, options);
     return true;
   } catch {
     return false;
