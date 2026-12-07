@@ -141,47 +141,67 @@ label,
   animation: flamePulse 2s ease-in-out infinite;
 }
 
-/* Perpetual burning logo animations */
+/* Perpetual dancing & flickering flame animations */
 @keyframes flameOuterBurn {
   0%,
   100% {
-    transform: scale(1, 1) skewX(0deg) translateY(0);
+    transform: scale(1, 1) skewX(0deg) rotate(0deg);
     filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.75));
   }
-  20% {
-    transform: scale(1.06, 1.12) skewX(-5deg) translateY(-2px);
+  18% {
+    transform: scale(1.07, 1.14) skewX(-7deg) rotate(-3deg);
     filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.9));
   }
-  45% {
-    transform: scale(0.95, 1.04) skewX(5deg) translateY(-1px);
+  40% {
+    transform: scale(0.94, 1.05) skewX(7deg) rotate(3deg);
     filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.8));
   }
-  70% {
-    transform: scale(1.05, 0.96) skewX(-3.5deg) translateY(1px);
-    filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.85));
+  65% {
+    transform: scale(1.06, 0.95) skewX(-5deg) rotate(-2deg);
+    filter: drop-shadow(0 0 13px rgba(251, 191, 36, 0.88));
   }
-  88% {
-    transform: scale(0.98, 1.08) skewX(3deg) translateY(-1.5px);
+  84% {
+    transform: scale(0.97, 1.1) skewX(4.5deg) rotate(2deg);
+  }
+}
+
+@keyframes flameMidDance {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+    opacity: 0.92;
+  }
+  25% {
+    transform: scale(0.94, 1.15) skewX(8deg);
+    opacity: 1;
+  }
+  52% {
+    transform: scale(1.08, 0.94) skewX(-8deg);
+    opacity: 0.88;
+  }
+  78% {
+    transform: scale(0.96, 1.1) skewX(5deg);
+    opacity: 0.98;
   }
 }
 
 @keyframes flameInnerBurn {
   0%,
   100% {
-    transform: scale(1, 1) skewX(0deg) translateY(0);
+    transform: scale(1, 1) skewX(0deg);
     opacity: 0.95;
   }
   30% {
-    transform: scale(1.1, 1.16) skewX(4deg) translateY(-2.5px);
+    transform: scale(1.12, 1.2) skewX(-6deg);
     opacity: 1;
   }
-  60% {
-    transform: scale(0.92, 0.95) skewX(-4deg) translateY(1px);
-    opacity: 0.88;
+  58% {
+    transform: scale(0.9, 0.94) skewX(6deg);
+    opacity: 0.85;
   }
-  85% {
-    transform: scale(1.06, 1.08) skewX(2deg) translateY(-1px);
-    opacity: 0.98;
+  82% {
+    transform: scale(1.08, 1.12) skewX(-3deg);
+    opacity: 1;
   }
 }
 
@@ -189,11 +209,11 @@ label,
   0%,
   100% {
     opacity: 0.55;
-    transform: scale(0.94);
+    transform: scale(0.92);
   }
   50% {
     opacity: 1;
-    transform: scale(1.12);
+    transform: scale(1.14);
   }
 }
 
@@ -206,43 +226,54 @@ label,
     opacity: 1;
   }
   100% {
-    transform: translateY(-28px) translateX(5px) scale(0.2);
+    transform: translateY(-30px) translateX(6px) scale(0.15);
     opacity: 0;
   }
 }
 
 .flame-outer-burn {
-  transform-origin: 32px 54px;
-  animation: flameOuterBurn 1.15s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: flameOuterBurn 1.05s ease-in-out infinite;
+}
+
+.flame-mid-dance {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: flameMidDance 0.82s ease-in-out infinite;
 }
 
 .flame-inner-burn {
-  transform-origin: 32px 52px;
-  animation: flameInnerBurn 0.85s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: flameInnerBurn 0.68s ease-in-out infinite;
 }
 
 .flame-big-outer {
-  transform-origin: 100px 195px;
-  animation: flameOuterBurn 1.25s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 94%;
+  animation: flameOuterBurn 1.15s ease-in-out infinite;
 }
 
 .flame-big-inner {
-  transform-origin: 100px 185px;
-  animation: flameInnerBurn 0.9s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 94%;
+  animation: flameInnerBurn 0.78s ease-in-out infinite;
 }
 
 .flame-logo-glow {
-  animation: flameLogoGlow 1.4s ease-in-out infinite;
+  animation: flameLogoGlow 1.3s ease-in-out infinite;
 }
 
 .flame-spark {
-  animation: flameSparkRise 1.25s ease-out infinite;
+  animation: flameSparkRise 1.15s ease-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ember-particle,
   .flame-pulse,
   .flame-outer-burn,
+  .flame-mid-dance,
   .flame-inner-burn,
   .flame-big-outer,
   .flame-big-inner,
