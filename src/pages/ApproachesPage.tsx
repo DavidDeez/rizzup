@@ -7,7 +7,6 @@ import {
   MessageCircle,
   Plus,
   Search,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -218,13 +217,6 @@ export function ApproachesPage({
                         </span>
                       )}
                     </div>
-
-                    {item.starter && (
-                      <p className="text-xs flex items-center gap-1.5 pt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                        <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-amber)' }} />
-                        <span>Opener: “{item.starter}”</span>
-                      </p>
-                    )}
 
                     {item.notes && (
                       <p className="text-sm leading-relaxed pt-1">{item.notes}</p>

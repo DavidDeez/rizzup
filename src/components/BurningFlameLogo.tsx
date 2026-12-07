@@ -5,11 +5,12 @@ interface BurningFlameLogoProps {
 const SIZE_MAP = {
   sm: { box: 'h-9 w-9 rounded-xl', svg: 'h-6 w-6' },
   md: { box: 'h-12 w-12 rounded-2xl', svg: 'h-8 w-8' },
-  lg: { box: 'h-14 w-14 rounded-2xl', svg: 'h-10 w-10' },
+  lg: { box: 'h-20 w-20 rounded-2xl', svg: 'h-14 w-14' },
 };
 
 export function BurningFlameLogo({ size = 'sm' }: BurningFlameLogoProps) {
   const dim = SIZE_MAP[size];
+  const isLarge = size === 'lg';
 
   return (
     <div
@@ -17,30 +18,49 @@ export function BurningFlameLogo({ size = 'sm' }: BurningFlameLogoProps) {
       style={{
         background: 'linear-gradient(145deg, rgba(249, 115, 22, 0.22), rgba(234, 88, 12, 0.1))',
         border: '1px solid rgba(249, 115, 22, 0.35)',
-        boxShadow: '0 0 18px rgba(249, 115, 22, 0.32)',
+        boxShadow: isLarge
+          ? '0 0 32px rgba(249, 115, 22, 0.4)'
+          : '0 0 18px rgba(249, 115, 22, 0.3)',
       }}
       aria-hidden="true"
     >
       {/* Perpetual ambient glow */}
       <span
-        className="flame-logo-glow pointer-events-none absolute inset-0 rounded-inherit"
+        className="flame-logo-glow pointer-events-none absolute inset-0"
         style={{
           borderRadius: 'inherit',
-          background: 'radial-gradient(circle, rgba(251, 191, 36, 0.45) 0%, rgba(249, 115, 22, 0) 72%)',
+          background:
+            'radial-gradient(circle, rgba(251, 191, 36, 0.5) 0%, rgba(249, 115, 22, 0) 72%)',
         }}
       />
 
-      {/* Rising micro sparks */}
+      {/* Rising sparks */}
       <span
-        className="flame-spark pointer-events-none absolute bottom-2 left-1/3 h-1 w-1 rounded-full bg-amber-300"
+        className="flame-spark pointer-events-none absolute bottom-2 left-[28%] h-1.5 w-1.5 rounded-full bg-amber-300"
         style={{ animationDelay: '0s' }}
       />
       <span
-        className="flame-spark pointer-events-none absolute bottom-2 right-1/3 h-1 w-1 rounded-full bg-orange-400"
-        style={{ animationDelay: '0.65s' }}
+        className="flame-spark pointer-events-none absolute bottom-2 right-[28%] h-1.5 w-1.5 rounded-full bg-orange-400"
+        style={{ animationDelay: '0.55s' }}
       />
+      {isLarge && (
+        <>
+          <span
+            className="flame-spark pointer-events-none absolute bottom-3 left-[48%] h-1.5 w-1.5 rounded-full bg-yellow-200"
+            style={{ animationDelay: '0.28s' }}
+          />
+          <span
+            className="flame-spark pointer-events-none absolute bottom-2 left-[20%] h-1 w-1 rounded-full bg-orange-300"
+            style={{ animationDelay: '0.9s' }}
+          />
+          <span
+            className="flame-spark pointer-events-none absolute bottom-2 right-[20%] h-1 w-1 rounded-full bg-amber-200"
+            style={{ animationDelay: '1.15s' }}
+          />
+        </>
+      )}
 
-      {/* Layered perpetually burning SVG flame */}
+      {/* Layered perpetually burning & swaying SVG flame */}
       <svg viewBox="0 0 64 64" className={`relative z-10 ${dim.svg} overflow-visible`}>
         <defs>
           <linearGradient id="burnOuter" x1="32" y1="6" x2="32" y2="58" gradientUnits="userSpaceOnUse">

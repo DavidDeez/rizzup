@@ -229,10 +229,12 @@ export function FireStreakCelebration({
                   </linearGradient>
                 </defs>
                 <path
+                  className={animationsEnabled ? 'flame-big-outer' : ''}
                   d="M104 14C104 14 156 62 156 118C156 158 131 192 100 206C69 192 44 158 44 118C44 92 55 70 70 54C70 74 80 86 80 86C80 54 104 14 104 14Z"
                   fill="url(#celebrateOuter)"
                 />
                 <path
+                  className={animationsEnabled ? 'flame-big-inner' : ''}
                   d="M100 80C100 80 128 106 128 138C128 162 116 182 100 192C84 182 72 162 72 138C72 114 84 96 100 80Z"
                   fill="url(#celebrateInner)"
                 />

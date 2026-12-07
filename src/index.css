@@ -145,35 +145,43 @@ label,
 @keyframes flameOuterBurn {
   0%,
   100% {
-    transform: scale(1) skewX(0deg) translateY(0);
-    filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.7));
-  }
-  25% {
-    transform: scale(1.04, 1.07) skewX(-2.5deg) translateY(-1px);
-    filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.85));
-  }
-  55% {
-    transform: scale(0.97, 1.03) skewX(2.5deg) translateY(-0.5px);
+    transform: scale(1, 1) skewX(0deg) translateY(0);
     filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.75));
   }
-  80% {
-    transform: scale(1.03, 0.98) skewX(-1.5deg) translateY(0.5px);
+  20% {
+    transform: scale(1.06, 1.12) skewX(-5deg) translateY(-2px);
+    filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.9));
+  }
+  45% {
+    transform: scale(0.95, 1.04) skewX(5deg) translateY(-1px);
+    filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.8));
+  }
+  70% {
+    transform: scale(1.05, 0.96) skewX(-3.5deg) translateY(1px);
+    filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.85));
+  }
+  88% {
+    transform: scale(0.98, 1.08) skewX(3deg) translateY(-1.5px);
   }
 }
 
 @keyframes flameInnerBurn {
   0%,
   100% {
-    transform: scale(1) translateY(0);
+    transform: scale(1, 1) skewX(0deg) translateY(0);
     opacity: 0.95;
   }
-  35% {
-    transform: scale(1.07, 1.1) translateY(-1.5px);
+  30% {
+    transform: scale(1.1, 1.16) skewX(4deg) translateY(-2.5px);
     opacity: 1;
   }
-  70% {
-    transform: scale(0.94, 0.98) translateY(0.5px);
+  60% {
+    transform: scale(0.92, 0.95) skewX(-4deg) translateY(1px);
     opacity: 0.88;
+  }
+  85% {
+    transform: scale(1.06, 1.08) skewX(2deg) translateY(-1px);
+    opacity: 0.98;
   }
 }
 
@@ -181,44 +189,54 @@ label,
   0%,
   100% {
     opacity: 0.55;
-    transform: scale(0.95);
+    transform: scale(0.94);
   }
   50% {
-    opacity: 0.95;
-    transform: scale(1.08);
+    opacity: 1;
+    transform: scale(1.12);
   }
 }
 
 @keyframes flameSparkRise {
   0% {
-    transform: translateY(0) scale(0.8);
+    transform: translateY(0) translateX(0) scale(0.9);
     opacity: 0;
   }
-  25% {
-    opacity: 0.95;
+  20% {
+    opacity: 1;
   }
   100% {
-    transform: translateY(-20px) translateX(3px) scale(0.2);
+    transform: translateY(-28px) translateX(5px) scale(0.2);
     opacity: 0;
   }
 }
 
 .flame-outer-burn {
   transform-origin: 32px 54px;
-  animation: flameOuterBurn 1.35s ease-in-out infinite;
+  animation: flameOuterBurn 1.15s ease-in-out infinite;
 }
 
 .flame-inner-burn {
   transform-origin: 32px 52px;
-  animation: flameInnerBurn 0.95s ease-in-out infinite;
+  animation: flameInnerBurn 0.85s ease-in-out infinite;
+}
+
+.flame-big-outer {
+  transform-origin: 100px 195px;
+  animation: flameOuterBurn 1.25s ease-in-out infinite;
+}
+
+.flame-big-inner {
+  transform-origin: 100px 185px;
+  animation: flameInnerBurn 0.9s ease-in-out infinite;
 }
 
 .flame-logo-glow {
-  animation: flameLogoGlow 1.6s ease-in-out infinite;
+  animation: flameLogoGlow 1.4s ease-in-out infinite;
 }
 
 .flame-spark {
-  animation: flameSparkRise 1.3s ease-out infinite;
+  animation: flameSparkRise 1.25s ease-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -226,6 +244,8 @@ label,
   .flame-pulse,
   .flame-outer-burn,
   .flame-inner-burn,
+  .flame-big-outer,
+  .flame-big-inner,
   .flame-logo-glow,
   .flame-spark {
     animation: none !important;
