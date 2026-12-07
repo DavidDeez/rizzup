@@ -195,6 +195,18 @@ export function ApproachesPage({
                       >
                         {outcomeMeta?.label}
                       </span>
+
+                      {typeof item.rating === 'number' && (
+                        <span
+                          className="rounded-full px-2.5 py-0.5 text-xs font-bold"
+                          style={{
+                            backgroundColor: 'var(--bg-input)',
+                            color: 'var(--accent-gold)',
+                          }}
+                        >
+                          {item.rating}/10
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 text-xs" style={{ color: 'var(--text-secondary)' }}>

@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import {
+  Bell,
+  BellOff,
   CheckCircle2,
   Download,
   Flame,
@@ -17,6 +19,11 @@ import {
 import { useApp } from '../context/AppContext';
 import type { MotivationStyle } from '../types/models';
 import { ConfirmDialog } from './ConfirmDialog';
+import {
+  getNotificationPermission,
+  requestNotificationPermission,
+  sendLocalNotification,
+} from '../lib/notifications';
 
 interface SettingsModalProps {
   open: boolean;
@@ -37,10 +44,50 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [confirmResetStreak, setConfirmResetStreak] = useState(false);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [notifPermission, setNotifPermission] = useState(() => getNotificationPermission());
 
   if (!open) return null;
 
   const { settings } = data;
+
+  const handleToggleNotifications = async () => {
+    if (settings.notificationsEnabled) {
+      updateSettings({ notificationsEnabled: false });
+      return;
+    }
+    const perm = await requestNotificationPermission();
+    setNotifPermission(perm);
+    if (perm === 'granted') {
+      updateSettings({ notificationsEnabled: true });
+      setFeedback({ type: 'success', text: 'Daily quota notifications enabled.' });
+    } else if (perm === 'unsupported') {
+      updateSettings({ notificationsEnabled: true });
+      setFeedback({
+        type: 'success',
+        text: 'Browser notifications aren’t supported here, so in-app quota reminders are enabled instead.',
+      });
+    } else {
+      setFeedback({
+        type: 'error',
+        text: 'Notification permission was denied in your browser. Enable it in site settings to receive alerts.',
+      });
+    }
+  };
+
+  const handleTestNotification = () => {
+    const sent = sendLocalNotification(
+      'RIZZUP — Daily Quota Check',
+      `You have a daily target of ${settings.dailyQuota} approaches. Step up and keep your streak alive!`
+    );
+    if (sent) {
+      setFeedback({ type: 'success', text: 'Test notification sent.' });
+    } else {
+      setFeedback({
+        type: 'error',
+        text: 'Enable browser notification permission first to test alerts.',
+      });
+    }
+  };
 
   const handleExport = () => {
     const json = exportDataJson();
@@ -205,6 +252,81 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
                 checked={settings.animationsEnabled}
                 onToggle={() => updateSettings({ animationsEnabled: !settings.animationsEnabled })}
               />
+
+              {/* Daily Quota Notifications */}
+              <div
+                className="rounded-2xl border p-4 space-y-3"
+                style={{
+                  backgroundColor: 'var(--bg-input)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="mt-0.5 shrink-0" style={{ color: 'var(--accent-primary)' }}>
+                      {settings.notificationsEnabled ? (
+                        <Bell className="h-4 w-4" />
+                      ) : (
+                        <BellOff className="h-4 w-4" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold">Daily quota notifications</div>
+                      <div className="text-xs leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                        Reminds you if your daily approaches aren’t done yet ({notifPermission})
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.notificationsEnabled}
+                    onClick={handleToggleNotifications}
+                    className="shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors"
+                    style={{
+                      backgroundColor: settings.notificationsEnabled
+                        ? 'var(--accent-primary)'
+                        : 'var(--bg-card)',
+                      borderColor: settings.notificationsEnabled
+                        ? 'var(--accent-primary)'
+                        : 'var(--border-strong)',
+                      color: settings.notificationsEnabled ? '#ffffff' : 'var(--text-secondary)',
+                    }}
+                  >
+                    {settings.notificationsEnabled ? 'On' : 'Off'}
+                  </button>
+                </div>
+
+                {settings.notificationsEnabled && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <label className="flex items-center gap-2 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                      <span>Reminder time</span>
+                      <input
+                        type="time"
+                        value={settings.reminderTime || '18:00'}
+                        onChange={(e) => updateSettings({ reminderTime: e.target.value })}
+                        className="rounded-lg border px-2.5 py-1 text-xs font-semibold"
+                        style={{
+                          backgroundColor: 'var(--bg-card)',
+                          borderColor: 'var(--border-strong)',
+                          color: 'var(--text-primary)',
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleTestNotification}
+                      className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-white/5"
+                      style={{
+                        borderColor: 'var(--border-strong)',
+                        color: 'var(--accent-primary)',
+                      }}
+                    >
+                      Test alert
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Data & Backup */}

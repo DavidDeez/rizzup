@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
 import {
+  BellRing,
   CheckCircle2,
   Circle,
   Flame,
   Plus,
   Quote,
+  Radar,
   Sparkles,
   Target,
   TrendingUp,
@@ -24,16 +26,18 @@ import { APPROACH_OUTCOMES, type Approach, type NavTab } from '../types/models';
 
 interface HomePageProps {
   onOpenApproachModal: () => void;
+  onOpenLiveCoach: () => void;
   onEditApproach: (approach: Approach) => void;
   onNavigate: (tab: NavTab) => void;
 }
 
 export function HomePage({
   onOpenApproachModal,
+  onOpenLiveCoach,
   onEditApproach,
   onNavigate,
 }: HomePageProps) {
-  const { data, todayKey, streakStats, xpStats, toggleDailyChallenge } = useApp();
+  const { data, todayKey, streakStats, xpStats, isQuotaReminderDue, toggleDailyChallenge } = useApp();
 
   const quota = data.settings.dailyQuota;
   const remaining = Math.max(0, quota - streakStats.todayCount);
@@ -103,6 +107,32 @@ export function HomePage({
           <span style={{ color: 'var(--accent-primary)' }}>Lvl {xpStats.level}</span>
         </div>
       </div>
+
+      {/* Daily Quota Reminder Banner */}
+      {isQuotaReminderDue && !streakStats.todayQuotaMet && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3"
+          style={{
+            backgroundColor: 'var(--accent-soft)',
+            borderColor: 'var(--accent-ring)',
+          }}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <BellRing className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+            <p className="text-xs sm:text-sm font-semibold">
+              Daily quota reminder: {remaining} {remaining === 1 ? 'approach' : 'approaches'} left today to keep your {streakStats.currentStreak}-day streak alive.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenLiveCoach}
+            className="shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-bold text-white"
+            style={{ backgroundColor: 'var(--accent-primary)' }}
+          >
+            Go now
+          </button>
+        </div>
+      )}
 
       {/* Hero Mission Card */}
       <section
@@ -181,29 +211,31 @@ export function HomePage({
               </p>
             </div>
 
-            <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="pt-1 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
               <button
                 type="button"
-                onClick={onOpenApproachModal}
+                onClick={onOpenLiveCoach}
                 className="inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-lg transition-transform hover:scale-[1.01] active:scale-[0.99]"
                 style={{
                   background: 'linear-gradient(135deg, #F97316, #EA580C)',
                   boxShadow: '0 10px 26px rgba(249, 115, 22, 0.35)',
                 }}
               >
-                <Plus className="h-4 w-4 stroke-[2.5]" />
-                LOG AN APPROACH
+                <Radar className="h-4 w-4 stroke-[2.5]" />
+                ABOUT TO APPROACH
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('people')}
-                className="inline-flex items-center justify-center rounded-2xl border px-4 py-3.5 text-sm font-semibold transition-colors hover:bg-white/5"
+                onClick={onOpenApproachModal}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border px-5 py-3.5 text-sm font-bold transition-colors hover:bg-white/5"
                 style={{
-                  borderColor: 'var(--border-strong)',
-                  color: 'var(--text-primary)',
+                  borderColor: 'var(--accent-ring)',
+                  color: 'var(--accent-primary)',
+                  backgroundColor: 'var(--accent-soft)',
                 }}
               >
-                People tracker ({data.people.filter((p) => !p.archived).length})
+                <Plus className="h-4 w-4 stroke-[2.5]" />
+                LOG AN APPROACH
               </button>
             </div>
           </div>

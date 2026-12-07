@@ -25,6 +25,7 @@ import { computeStreakStats, getMilestoneTier, type StreakStats } from '../lib/s
 import { XP_VALUES, computeXpStats, hasContactBonus, type XpStats } from '../lib/xp';
 import { computeAchievements } from '../lib/achievements';
 import { playChallengeSound, playLogSound, playStreakCelebrationSound } from '../lib/sounds';
+import { isPastReminderTime, sendLocalNotification } from '../lib/notifications';
 
 export interface LogApproachInput {
   personId?: string;
@@ -33,6 +34,7 @@ export interface LogApproachInput {
   location?: string;
   starter?: string;
   notes?: string;
+  rating?: number;
   outcome: ApproachOutcome;
 }
 
@@ -53,6 +55,7 @@ interface AppContextValue {
   achievements: Achievement[];
   celebration: CelebrationPayload | null;
   dismissCelebration: () => void;
+  isQuotaReminderDue: boolean;
   logApproach: (input: LogApproachInput) => Approach;
   updateApproach: (id: string, updates: Partial<LogApproachInput>) => void;
   deleteApproach: (id: string) => void;
@@ -140,6 +143,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ),
     [data.approaches.length, streakStats.totalCompletedDays, streakStats.longestStreak]
   );
+
+  const [isQuotaReminderDue, setIsQuotaReminderDue] = useState(false);
+
+  // Check daily quota reminder schedule every 30s
+  useEffect(() => {
+    const evaluateReminder = () => {
+      const due =
+        !streakStats.todayQuotaMet && isPastReminderTime(data.settings.reminderTime, new Date());
+      setIsQuotaReminderDue(due);
+
+      if (
+        due &&
+        data.settings.notificationsEnabled &&
+        data.lastNotifiedDate !== todayKey
+      ) {
+        const remaining = Math.max(1, data.settings.dailyQuota - streakStats.todayCount);
+        const sent = sendLocalNotification(
+          'RIZZUP — Daily Quota Reminder',
+          `${streakStats.todayCount}/${data.settings.dailyQuota} approaches done today. ${remaining} more to protect your ${streakStats.currentStreak}-day streak.`
+        );
+        if (sent) {
+          setData((prev) => ({ ...prev, lastNotifiedDate: todayKey }));
+        }
+      }
+    };
+
+    evaluateReminder();
+    const timer = window.setInterval(evaluateReminder, 30_000);
+    return () => window.clearInterval(timer);
+  }, [
+    data.settings.notificationsEnabled,
+    data.settings.reminderTime,
+    data.settings.dailyQuota,
+    data.lastNotifiedDate,
+    streakStats.todayQuotaMet,
+    streakStats.todayCount,
+    streakStats.currentStreak,
+    todayKey,
+  ]);
 
   const dismissCelebration = useCallback(() => {
     setCelebration(null);
@@ -241,6 +283,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           location: input.location?.trim() || undefined,
           starter: input.starter?.trim() || undefined,
           notes: input.notes?.trim() || undefined,
+          rating: input.rating,
           outcome: input.outcome,
           createdAt: nowIso,
           updatedAt: nowIso,
@@ -586,6 +629,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       achievements,
       celebration,
       dismissCelebration,
+      isQuotaReminderDue,
       logApproach,
       updateApproach,
       deleteApproach,
@@ -610,6 +654,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       achievements,
       celebration,
       dismissCelebration,
+      isQuotaReminderDue,
       logApproach,
       updateApproach,
       deleteApproach,

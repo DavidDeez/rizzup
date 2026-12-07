@@ -4,6 +4,7 @@ import {
   Home,
   MessageCircle,
   Plus,
+  Radar,
   Settings,
   Users,
 } from 'lucide-react';
@@ -14,6 +15,7 @@ interface LayoutProps {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
   onOpenApproachModal: () => void;
+  onOpenLiveCoach: () => void;
   onOpenSettings: () => void;
   children: React.ReactNode;
 }
@@ -29,6 +31,7 @@ export function Layout({
   activeTab,
   onSelectTab,
   onOpenApproachModal,
+  onOpenLiveCoach,
   onOpenSettings,
   children,
 }: LayoutProps) {
@@ -66,19 +69,33 @@ export function Layout({
             </div>
           </div>
 
-          {/* Primary CTA */}
-          <button
-            type="button"
-            onClick={onOpenApproachModal}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.01] active:scale-[0.99]"
-            style={{
-              background: 'linear-gradient(135deg, #F97316, #EA580C)',
-              boxShadow: '0 8px 24px rgba(249, 115, 22, 0.3)',
-            }}
-          >
-            <Plus className="h-4 w-4 stroke-[2.5]" />
-            Log an approach
-          </button>
+          {/* Primary CTAs */}
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={onOpenLiveCoach}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.01] active:scale-[0.99]"
+              style={{
+                background: 'linear-gradient(135deg, #F97316, #EA580C)',
+                boxShadow: '0 8px 24px rgba(249, 115, 22, 0.3)',
+              }}
+            >
+              <Radar className="h-4 w-4 stroke-[2.5]" />
+              About to approach
+            </button>
+            <button
+              type="button"
+              onClick={onOpenApproachModal}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold transition-colors hover:bg-white/5"
+              style={{
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <Plus className="h-4 w-4" />
+              Log past approach
+            </button>
+          </div>
 
           {/* Navigation */}
           <nav className="space-y-1.5" aria-label="Main navigation">

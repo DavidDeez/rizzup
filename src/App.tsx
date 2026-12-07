@@ -12,12 +12,14 @@ import { PersonFormModal } from './components/PersonFormModal';
 import { PersonDetailModal } from './components/PersonDetailModal';
 import { SettingsModal } from './components/SettingsModal';
 import { FireStreakCelebration } from './components/FireStreakCelebration';
+import { LiveApproachCoachModal } from './components/LiveApproachCoachModal';
 
 function AppShell() {
   const { data, celebration, dismissCelebration } = useApp();
   const [activeTab, setActiveTab] = useState<NavTab>('home');
 
   // Modals
+  const [liveCoachOpen, setLiveCoachOpen] = useState(false);
   const [approachModalOpen, setApproachModalOpen] = useState(false);
   const [editingApproach, setEditingApproach] = useState<Approach | null>(null);
   const [preselectedPersonId, setPreselectedPersonId] = useState<string | null>(null);
@@ -60,11 +62,13 @@ function AppShell() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         onOpenApproachModal={() => openNewApproach()}
+        onOpenLiveCoach={() => setLiveCoachOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
       >
         {activeTab === 'home' && (
           <HomePage
             onOpenApproachModal={() => openNewApproach()}
+            onOpenLiveCoach={() => setLiveCoachOpen(true)}
             onEditApproach={openEditApproach}
             onNavigate={setActiveTab}
           />
@@ -116,6 +120,11 @@ function AppShell() {
       />
 
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+
+      <LiveApproachCoachModal
+        open={liveCoachOpen}
+        onClose={() => setLiveCoachOpen(false)}
+      />
 
       <FireStreakCelebration
         payload={celebration}

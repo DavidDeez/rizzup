@@ -6,6 +6,8 @@ export interface UserSettings {
   dailyQuota: number;
   soundEnabled: boolean;
   animationsEnabled: boolean;
+  notificationsEnabled: boolean;
+  reminderTime: string; // HH:MM in 24h local time, e.g. "18:00"
   theme: ThemeMode;
   onboardingCompleted: boolean;
   startingConfidence: number; // 1 - 10
@@ -74,6 +76,7 @@ export interface Approach {
   location?: string;
   starter?: string;
   notes?: string;
+  rating?: number; // Optional 1-10 rating from Live Coach
   outcome: ApproachOutcome;
   createdAt: string;
   updatedAt: string;
@@ -151,6 +154,7 @@ export interface AppData {
   people: Person[];
   completedChallengeDates: string[]; // YYYY-MM-DD[]
   celebratedDates: string[]; // YYYY-MM-DD[]
+  lastNotifiedDate?: string; // YYYY-MM-DD
   longestStreakRecord: number;
 }
 

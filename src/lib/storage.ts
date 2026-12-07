@@ -6,6 +6,8 @@ export const DEFAULT_SETTINGS: UserSettings = {
   dailyQuota: 2,
   soundEnabled: true,
   animationsEnabled: true,
+  notificationsEnabled: false,
+  reminderTime: '18:00',
   theme: 'dark',
   onboardingCompleted: false,
   startingConfidence: 4,
@@ -106,6 +108,7 @@ export function normalizeAppData(input: Partial<AppData>): AppData {
       ? input.completedChallengeDates
       : [],
     celebratedDates: Array.isArray(input.celebratedDates) ? input.celebratedDates : [],
+    lastNotifiedDate: typeof input.lastNotifiedDate === 'string' ? input.lastNotifiedDate : undefined,
     longestStreakRecord: Number(input.longestStreakRecord) || 0,
   };
 }

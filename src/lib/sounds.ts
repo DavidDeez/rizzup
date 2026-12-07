@@ -58,3 +58,14 @@ export function playStreakCelebrationSound(enabled: boolean, isMilestone: boolea
     playTone(n, idx * 0.09, 0.32, 0.08, 'triangle');
   });
 }
+
+export function playCountdownTick(enabled: boolean) {
+  if (!enabled) return;
+  playTone(660, 0, 0.07, 0.045, 'sine');
+}
+
+export function playGoSignal(enabled: boolean) {
+  if (!enabled) return;
+  playTone(587.33, 0, 0.12, 0.08, 'triangle');
+  playTone(880, 0.09, 0.24, 0.09, 'triangle');
+}
