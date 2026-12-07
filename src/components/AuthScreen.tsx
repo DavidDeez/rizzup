@@ -1,41 +1,85 @@
 import { useState } from 'react';
-import { ArrowRight, Flame, Lock, Mail, User } from 'lucide-react';
-import { continueAsGuest, logInLocal, signUpLocal, type AuthUser } from '../lib/auth';
+import { ArrowRight, Lock, Mail, User } from 'lucide-react';
+import {
+  continueAsGuest,
+  logInLocal,
+  setSessionUser,
+  signUpLocal,
+  type AuthUser,
+} from '../lib/auth';
+import { apiLogIn, apiSignUp } from '../lib/api';
 import { useApp } from '../context/AppContext';
+import { BurningFlameLogo } from './BurningFlameLogo';
 
 interface AuthScreenProps {
   onAuthenticated: (user: AuthUser) => void;
 }
 
 export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
-  const { updateSettings } = useApp();
+  const { data, updateSettings, hydrateFromServer } = useApp();
   const [mode, setMode] = useState<'login' | 'signup'>('signup');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [dailyQuota, setDailyQuota] = useState(2);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
 
-    if (mode === 'signup') {
-      const res = signUpLocal(name, email, password);
-      if (!res.ok) {
-        setError(res.error);
-        return;
+    try {
+      if (mode === 'signup') {
+        const initialPayload = {
+          ...data,
+          settings: { ...data.settings, dailyQuota, onboardingCompleted: true },
+        };
+        const remote = await apiSignUp(name, email, password, initialPayload);
+        if (remote.ok) {
+          setSessionUser(remote.user);
+          updateSettings({ dailyQuota, onboardingCompleted: true });
+          if (remote.data) hydrateFromServer(remote.data);
+          onAuthenticated(remote.user);
+          return;
+        }
+        if (!remote.networkError) {
+          setError(remote.error);
+          return;
+        }
+        // Offline / local fallback if backend server isn't running
+        const local = signUpLocal(name, email, password);
+        if (!local.ok) {
+          setError(local.error);
+          return;
+        }
+        updateSettings({ dailyQuota, onboardingCompleted: true });
+        onAuthenticated(local.user);
+      } else {
+        const remote = await apiLogIn(email, password);
+        if (remote.ok) {
+          setSessionUser(remote.user);
+          updateSettings({ onboardingCompleted: true });
+          if (remote.data) hydrateFromServer(remote.data);
+          onAuthenticated(remote.user);
+          return;
+        }
+        if (!remote.networkError) {
+          setError(remote.error);
+          return;
+        }
+        // Offline / local fallback
+        const local = logInLocal(email, password);
+        if (!local.ok) {
+          setError(local.error);
+          return;
+        }
+        updateSettings({ onboardingCompleted: true });
+        onAuthenticated(local.user);
       }
-      updateSettings({ dailyQuota, onboardingCompleted: true });
-      onAuthenticated(res.user);
-    } else {
-      const res = logInLocal(email, password);
-      if (!res.ok) {
-        setError(res.error);
-        return;
-      }
-      updateSettings({ onboardingCompleted: true });
-      onAuthenticated(res.user);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -57,16 +101,10 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           borderColor: 'var(--border-subtle)',
         }}
       >
-        {/* Brand Header */}
+        {/* Perpetually Burning Brand Header */}
         <div className="flex flex-col items-center text-center">
-          <div
-            className="flex h-13 w-13 items-center justify-center rounded-2xl mb-3"
-            style={{
-              background: 'linear-gradient(135deg, #F97316, #F59E0B)',
-              boxShadow: '0 8px 24px rgba(249, 115, 22, 0.35)',
-            }}
-          >
-            <Flame className="h-7 w-7 text-white" />
+          <div className="mb-3">
+            <BurningFlameLogo size="lg" />
           </div>
           <h1 className="text-3xl font-extrabold tracking-wide">rizzup</h1>
           <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -241,13 +279,14 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
 
           <button
             type="submit"
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-extrabold text-white shadow-lg transition-transform active:scale-[0.99]"
+            disabled={loading}
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-extrabold text-white shadow-lg transition-transform active:scale-[0.99] disabled:opacity-60"
             style={{
               background: 'linear-gradient(135deg, #F97316, #EA580C)',
               boxShadow: '0 8px 24px rgba(249, 115, 22, 0.35)',
             }}
           >
-            {mode === 'signup' ? 'create account' : 'log in'}
+            {loading ? 'please wait...' : mode === 'signup' ? 'create account' : 'log in'}
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
@@ -262,7 +301,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             continue as guest
           </button>
           <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            Stored privately on your phone.
+            Synced securely with your RIZZUP account.
           </p>
         </div>
       </div>

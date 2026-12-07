@@ -16,10 +16,12 @@ import {
   createInitialData,
   generateId,
   loadAppData,
+  normalizeAppData,
   parseImportedJson,
   pickAvatarColor,
   saveAppData,
 } from '../lib/storage';
+import { apiFetchUserData, apiSaveUserData, getAuthToken } from '../lib/api';
 import { getTodayKey, toLocalDateKey } from '../lib/dates';
 import { computeStreakStats, getMilestoneTier, type StreakStats } from '../lib/streaks';
 import { XP_VALUES, computeXpStats, hasContactBonus, type XpStats } from '../lib/xp';
@@ -71,6 +73,7 @@ interface AppContextValue {
   exportDataJson: () => string;
   importDataJson: (jsonText: string) => { ok: true } | { ok: false; error: string };
   deleteAllData: () => void;
+  hydrateFromServer: (serverData: Partial<AppData> | null) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -80,10 +83,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [todayKey, setTodayKey] = useState<string>(() => getTodayKey());
   const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
 
-  // Persist to localStorage on every state update
+  // Persist to localStorage & sync to backend when signed in
   useEffect(() => {
     saveAppData(data);
+    if (!getAuthToken()) return;
+    const syncTimer = window.setTimeout(() => {
+      void apiSaveUserData(data);
+    }, 450);
+    return () => window.clearTimeout(syncTimer);
   }, [data]);
+
+  // Hydrate from backend on initial mount if user has an active backend token
+  useEffect(() => {
+    if (!getAuthToken()) return;
+    let cancelled = false;
+    void apiFetchUserData().then((serverData) => {
+      if (!cancelled && serverData) {
+        setData(normalizeAppData(serverData));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Keep local calendar day fresh across midnight
   useEffect(() => {
@@ -620,6 +642,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setData(fresh);
   }, []);
 
+  const hydrateFromServer = useCallback((serverData: Partial<AppData> | null) => {
+    if (!serverData) return;
+    setData(normalizeAppData(serverData));
+  }, []);
+
   const value = useMemo<AppContextValue>(
     () => ({
       data,
@@ -645,6 +672,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       exportDataJson,
       importDataJson,
       deleteAllData,
+      hydrateFromServer,
     }),
     [
       data,
@@ -670,6 +698,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       exportDataJson,
       importDataJson,
       deleteAllData,
+      hydrateFromServer,
     ]
   );
 

@@ -10,7 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { PERSON_STATUSES } from '../types/models';
+import { PERSON_STATUSES, type PersonStatus } from '../types/models';
 import { getInitials } from '../lib/storage';
 import { formatRelativeDate } from '../lib/dates';
 
@@ -22,7 +22,7 @@ interface PeoplePageProps {
 }
 
 export function PeoplePage({ onAddPerson, onSelectPerson }: PeoplePageProps) {
-  const { data } = useApp();
+  const { data, updatePerson } = useApp();
   const [filter, setFilter] = useState<PeopleFilterTab>('all');
   const [search, setSearch] = useState('');
 
@@ -215,19 +215,21 @@ export function PeoplePage({ onAddPerson, onSelectPerson }: PeoplePageProps) {
             const statusMeta =
               PERSON_STATUSES.find((s) => s.value === person.status) || PERSON_STATUSES[0];
             return (
-              <button
+              <div
                 key={person.id}
-                type="button"
-                onClick={() => onSelectPerson(person.id)}
-                className="flex flex-col justify-between gap-4 rounded-3xl border p-5 text-left transition-colors hover:bg-white/[0.02]"
+                className="flex flex-col justify-between gap-3.5 rounded-3xl border p-4 transition-colors"
                 style={{
                   backgroundColor: 'var(--bg-card)',
                   borderColor: 'var(--border-subtle)',
                 }}
               >
-                <div className="flex items-start gap-3.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => onSelectPerson(person.id)}
+                  className="flex items-start gap-3.5 min-w-0 text-left w-full"
+                >
                   <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-base font-extrabold text-white"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-sm font-extrabold text-white"
                     style={{ backgroundColor: person.avatarColor }}
                   >
                     {getInitials(person.name)}
@@ -236,7 +238,7 @@ export function PeoplePage({ onAddPerson, onSelectPerson }: PeoplePageProps) {
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="truncate text-base font-bold">{person.name}</h3>
                       <span
-                        className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusMeta.colorClass}`}
+                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusMeta.colorClass}`}
                       >
                         {statusMeta.label}
                       </span>
@@ -248,30 +250,47 @@ export function PeoplePage({ onAddPerson, onSelectPerson }: PeoplePageProps) {
                       </p>
                     )}
                     {person.notes && (
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                         {person.notes}
                       </p>
                     )}
                   </div>
-                </div>
+                </button>
 
+                {/* Inline one-tap status changer + last interaction */}
                 <div
-                  className="flex items-center justify-between border-t pt-3 text-xs"
+                  className="flex items-center justify-between gap-2 border-t pt-3 text-xs"
                   style={{
                     borderColor: 'var(--border-subtle)',
                     color: 'var(--text-muted)',
                   }}
                 >
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5" />
-                    Last interaction: {formatRelativeDate(person.lastInteractionDate)}
+                  <span className="inline-flex items-center gap-1 truncate">
+                    <Clock className="h-3.5 w-3.5 shrink-0" />
+                    {formatRelativeDate(person.lastInteractionDate)}
                   </span>
-                  <span>
-                    {person.interactions.length}{' '}
-                    {person.interactions.length === 1 ? 'note' : 'notes'}
-                  </span>
+
+                  <select
+                    aria-label={`Change status for ${person.name}`}
+                    value={person.status}
+                    onChange={(e) =>
+                      updatePerson(person.id, { status: e.target.value as PersonStatus })
+                    }
+                    className="rounded-xl border px-2.5 py-1 text-xs font-semibold cursor-pointer"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    {PERSON_STATUSES.map((st) => (
+                      <option key={st.value} value={st.value}>
+                        {st.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>

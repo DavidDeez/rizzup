@@ -16,14 +16,20 @@ RIZZUP is a gamified social-confidence and approach tracker built with React, Ty
 
 ## Getting Started
 
+Run the backend server and frontend dev server in two terminals:
+
 ```bash
 npm install
+npm run server
+```
+
+```bash
 npm run dev
 ```
 
-Build for production:
+Or build and serve both frontend + backend together on port `4000`:
 
 ```bash
 npm run build
-npm run preview
+npm start
 ```

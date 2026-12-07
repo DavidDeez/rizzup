@@ -1,3 +1,5 @@
+import { setAuthToken } from './api';
+
 export interface AuthUser {
   id: string;
   name: string;
@@ -48,7 +50,7 @@ export function getCurrentUser(): AuthUser | null {
   }
 }
 
-function setSession(user: AuthUser | null) {
+export function setSessionUser(user: AuthUser | null) {
   try {
     if (!user) {
       localStorage.removeItem(SESSION_KEY);
@@ -58,6 +60,10 @@ function setSession(user: AuthUser | null) {
   } catch (err) {
     console.error('Failed to persist session:', err);
   }
+}
+
+function setSession(user: AuthUser | null) {
+  setSessionUser(user);
 }
 
 export function signUpLocal(
@@ -139,4 +145,5 @@ export function continueAsGuest(): AuthUser {
 
 export function logOutLocal() {
   setSession(null);
+  setAuthToken(null);
 }

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import type { NavTab } from '../types/models';
 import { useApp } from '../context/AppContext';
+import { BurningFlameLogo } from './BurningFlameLogo';
 
 interface LayoutProps {
   activeTab: NavTab;
@@ -50,12 +51,7 @@ export function Layout({
           }}
         >
           <div className="flex items-center gap-2.5">
-            <div
-              className="flex h-8 w-8 items-center justify-center rounded-xl"
-              style={{ background: 'linear-gradient(135deg, #F97316, #F59E0B)' }}
-            >
-              <Flame className="h-4 w-4 text-white" />
-            </div>
+            <BurningFlameLogo size="sm" />
             <div>
               <span className="font-display text-lg font-extrabold leading-none block">rizzup</span>
               <span className="text-[10px] leading-none" style={{ color: 'var(--text-muted)' }}>

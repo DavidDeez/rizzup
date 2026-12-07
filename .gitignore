@@ -6,7 +6,8 @@ dist/
 dist-ssr/
 *.tsbuildinfo
 
-# Local env files
+# Local database & env files
+server/data/
 .env
 .env.*
 !.env.example
