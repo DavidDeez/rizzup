@@ -18,12 +18,52 @@ import { LiveApproachCoachModal } from './components/LiveApproachCoachModal';
 import { NotificationPromptModal } from './components/NotificationPromptModal';
 
 const NOTIF_PROMPT_KEY = 'rizzup_notif_prompt_dismissed_v1';
+const ACTIVE_TAB_KEY = 'rizzup_active_tab_v1';
+const VALID_TABS: NavTab[] = ['home', 'approaches', 'people', 'progress'];
+
+function getInitialTab(): NavTab {
+  try {
+    const hashTab = window.location.hash.replace(/^#\/?/, '') as NavTab;
+    if (VALID_TABS.includes(hashTab)) return hashTab;
+    const saved = localStorage.getItem(ACTIVE_TAB_KEY) as NavTab | null;
+    if (saved && VALID_TABS.includes(saved)) return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'home';
+}
 
 function AppShell() {
   const { data, celebration, dismissCelebration, updateSettings } = useApp();
   const [user, setUser] = useState<AuthUser | null>(() => getCurrentUser());
-  const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [activeTab, setActiveTabState] = useState<NavTab>(() => getInitialTab());
   const [notifPromptOpen, setNotifPromptOpen] = useState(false);
+
+  const setActiveTab = (tab: NavTab) => {
+    setActiveTabState(tab);
+    try {
+      localStorage.setItem(ACTIVE_TAB_KEY, tab);
+      window.history.replaceState(null, '', `#${tab}`);
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const hashTab = window.location.hash.replace(/^#\/?/, '') as NavTab;
+      if (VALID_TABS.includes(hashTab)) {
+        setActiveTabState(hashTab);
+        try {
+          localStorage.setItem(ACTIVE_TAB_KEY, hashTab);
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   // Prompt to accept notifications once the user is in the app
   useEffect(() => {
