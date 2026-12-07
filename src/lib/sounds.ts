@@ -69,3 +69,31 @@ export function playGoSignal(enabled: boolean) {
   playTone(587.33, 0, 0.12, 0.08, 'triangle');
   playTone(880, 0.09, 0.24, 0.09, 'triangle');
 }
+
+export function shoutGoGoGo(enabled: boolean) {
+  // Subtle mobile haptic burst if supported
+  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    try {
+      navigator.vibrate([120, 60, 120, 60, 220]);
+    } catch {
+      // ignore
+    }
+  }
+
+  if (!enabled) return;
+
+  playGoSignal(true);
+
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance('Go! Go! Go!');
+      utterance.rate = 1.25;
+      utterance.pitch = 1.15;
+      utterance.volume = 1;
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      // fallback already played via Web Audio chime
+    }
+  }
+}

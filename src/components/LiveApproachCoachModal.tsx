@@ -32,7 +32,7 @@ import {
   getTurnedDownFeedback,
   type SpotId,
 } from '../lib/approachCoach';
-import { playCountdownTick, playGoSignal } from '../lib/sounds';
+import { playCountdownTick, shoutGoGoGo } from '../lib/sounds';
 import type { ApproachOutcome } from '../types/models';
 
 interface LiveApproachCoachModalProps {
@@ -104,7 +104,7 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
     if (secondsLeft <= 0) {
       setTimerRunning(false);
       setTimerFinished(true);
-      playGoSignal(data.settings.soundEnabled);
+      shoutGoGoGo(data.settings.soundEnabled);
       return;
     }
 
@@ -117,7 +117,7 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
       if (next === 0) {
         setTimerRunning(false);
         setTimerFinished(true);
-        playGoSignal(data.settings.soundEnabled);
+        shoutGoGoGo(data.settings.soundEnabled);
       }
     }, 1000);
 
@@ -341,8 +341,11 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
                 <div>
                   {timerFinished ? (
                     <div className="space-y-1">
-                      <div className="font-display text-3xl font-extrabold tracking-tight" style={{ color: 'var(--accent-primary)' }}>
-                        GO NOW!
+                      <div
+                        className="font-display text-4xl font-extrabold tracking-tight animate-pulse"
+                        style={{ color: 'var(--accent-primary)' }}
+                      >
+                        GO! GO! GO!
                       </div>
                       <p className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                         Walk over, smile, and say hi before your brain talks you out of it.
