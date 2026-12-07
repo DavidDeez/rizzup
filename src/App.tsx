@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import type { Approach, NavTab, Person } from './types/models';
 import { getCurrentUser, logOutLocal, setSessionUser, type AuthUser } from './lib/auth';
@@ -115,31 +115,120 @@ function AppShell() {
     };
   }, [hydrateFromServer]);
 
-  const setActiveTab = (tab: NavTab) => {
-    setActiveTabState(tab);
+  // Modals
+  const [liveCoachOpen, setLiveCoachOpen] = useState(false);
+  const [approachModalOpen, setApproachModalOpen] = useState(false);
+  const [editingApproach, setEditingApproach] = useState<Approach | null>(null);
+  const [preselectedPersonId, setPreselectedPersonId] = useState<string | null>(null);
+
+  const [personFormOpen, setPersonFormOpen] = useState(false);
+  const [editingPerson, setEditingPerson] = useState<Person | null>(null);
+  const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null);
+
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const anyModalOpen = Boolean(
+    liveCoachOpen || approachModalOpen || personFormOpen || selectedPersonId || settingsOpen
+  );
+  const hadModalOpenRef = useRef(false);
+  const closingViaBackRef = useRef(false);
+
+  // Push a history entry whenever a modal opens so phone Back closes the modal first
+  useEffect(() => {
+    if (anyModalOpen && !hadModalOpenRef.current) {
+      try {
+        window.history.pushState({ tab: activeTab, modal: true }, '', `#${activeTab}`);
+      } catch {
+        // ignore
+      }
+    } else if (!anyModalOpen && hadModalOpenRef.current) {
+      if (closingViaBackRef.current) {
+        closingViaBackRef.current = false;
+      } else if (window.history.state?.modal) {
+        window.history.back();
+      }
+    }
+    hadModalOpenRef.current = anyModalOpen;
+  }, [anyModalOpen, activeTab]);
+
+  // Ensure initial history state is anchored on the current tab
+  useEffect(() => {
     try {
-      localStorage.setItem(ACTIVE_TAB_KEY, tab);
-      window.history.replaceState(null, '', `#${tab}`);
+      if (!window.history.state?.tab) {
+        window.history.replaceState({ tab: activeTab }, '', `#${activeTab}`);
+      }
     } catch {
       // ignore
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
+  const setActiveTab = useCallback(
+    (tab: NavTab) => {
+      if (tab === activeTab) return;
+      setActiveTabState(tab);
+      try {
+        localStorage.setItem(ACTIVE_TAB_KEY, tab);
+        window.history.pushState({ tab }, '', `#${tab}`);
+      } catch {
+        // ignore
+      }
+    },
+    [activeTab]
+  );
+
+  // Handle phone hardware/gesture Back button natively
   useEffect(() => {
-    const onHashChange = () => {
+    const onPopState = (event: PopStateEvent) => {
+      // 1. If any modal is open, close the topmost modal instead of leaving the app
+      if (personFormOpen) {
+        closingViaBackRef.current = true;
+        setPersonFormOpen(false);
+        setEditingPerson(null);
+        return;
+      }
+      if (selectedPersonId) {
+        closingViaBackRef.current = true;
+        setSelectedPersonId(null);
+        return;
+      }
+      if (approachModalOpen) {
+        closingViaBackRef.current = true;
+        setApproachModalOpen(false);
+        setEditingApproach(null);
+        setPreselectedPersonId(null);
+        return;
+      }
+      if (liveCoachOpen) {
+        closingViaBackRef.current = true;
+        setLiveCoachOpen(false);
+        return;
+      }
+      if (settingsOpen) {
+        closingViaBackRef.current = true;
+        setSettingsOpen(false);
+        return;
+      }
+
+      // 2. Otherwise navigate to the tab in history state / URL hash
+      const stateTab = event.state?.tab as NavTab | undefined;
       const hashTab = window.location.hash.replace(/^#\/?/, '') as NavTab;
-      if (VALID_TABS.includes(hashTab)) {
-        setActiveTabState(hashTab);
-        try {
-          localStorage.setItem(ACTIVE_TAB_KEY, hashTab);
-        } catch {
-          // ignore
-        }
+      const nextTab =
+        (stateTab && VALID_TABS.includes(stateTab) && stateTab) ||
+        (VALID_TABS.includes(hashTab) && hashTab) ||
+        'home';
+
+      setActiveTabState(nextTab);
+      try {
+        localStorage.setItem(ACTIVE_TAB_KEY, nextTab);
+      } catch {
+        // ignore
       }
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [personFormOpen, selectedPersonId, approachModalOpen, liveCoachOpen, settingsOpen]);
 
   // Prompt to accept notifications once the user is in the app
   useEffect(() => {
@@ -168,18 +257,6 @@ function AppShell() {
     setNotifPromptOpen(false);
     localStorage.setItem(NOTIF_PROMPT_KEY, '1');
   };
-
-  // Modals
-  const [liveCoachOpen, setLiveCoachOpen] = useState(false);
-  const [approachModalOpen, setApproachModalOpen] = useState(false);
-  const [editingApproach, setEditingApproach] = useState<Approach | null>(null);
-  const [preselectedPersonId, setPreselectedPersonId] = useState<string | null>(null);
-
-  const [personFormOpen, setPersonFormOpen] = useState(false);
-  const [editingPerson, setEditingPerson] = useState<Person | null>(null);
-  const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null);
-
-  const [settingsOpen, setSettingsOpen] = useState(false);
 
   if (!user) {
     return <AuthScreen onAuthenticated={(u) => setUser(u)} />;
