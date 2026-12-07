@@ -69,9 +69,6 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
   // Post-approach outcome & feedback state
   const [coachOutcome, setCoachOutcome] = useState<CoachOutcome | null>(null);
   const [rating, setRating] = useState<number | null>(null);
-  const [contactType, setContactType] = useState<'exchanged_numbers' | 'exchanged_social'>(
-    'exchanged_numbers'
-  );
   const [rejectionType, setRejectionType] = useState<'not_interested' | 'unavailable'>(
     'not_interested'
   );
@@ -91,11 +88,10 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
     setTimerFinished(false);
     setCoachOutcome(null);
     setRating(null);
-    setContactType('exchanged_numbers');
     setRejectionType('not_interested');
     setPersonName('');
     setNotes('');
-    setFeedbackIdx(Math.floor(Math.random() * 4));
+    setFeedbackIdx(Math.floor(Math.random() * 10));
   }, [open]);
 
   // Countdown tick effect
@@ -171,7 +167,7 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
   const handleSaveApproach = () => {
     let finalOutcome: ApproachOutcome = 'friendly_conversation';
     if (coachOutcome === 'collected') {
-      finalOutcome = contactType;
+      finalOutcome = 'exchanged_numbers';
     } else if (coachOutcome === 'turned_down') {
       finalOutcome = rejectionType;
     }
@@ -230,25 +226,25 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <Flame className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-                <h2 id="live-coach-title" className="truncate text-lg font-extrabold tracking-tight">
-                  {step === 'where' && 'Where are you right now?'}
-                  {step === 'prep' && `${spot.label} — Game plan`}
-                  {step === 'result' && 'How did it go?'}
+                <h2 id="live-coach-title" className="truncate text-lg font-semibold tracking-tight">
+                  {step === 'where' && 'where are you right now?'}
+                  {step === 'prep' && `${spot.label} plan`}
+                  {step === 'result' && 'how did it go?'}
                   {step === 'feedback' &&
                     (coachOutcome === 'collected'
-                      ? 'Contact collected'
+                      ? 'number collected'
                       : coachOutcome === 'turned_down'
-                        ? 'Respect for stepping up'
+                        ? 'respect for stepping up'
                         : coachOutcome === 'froze'
-                          ? 'Reality check'
-                          : 'Great rep')}
+                          ? 'reality check'
+                          : 'great rep')}
                 </h2>
               </div>
               <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                {step === 'where' && 'Pick your spot for instant guidelines, a starter, and a countdown.'}
-                {step === 'prep' && 'Read the quick cues, start the timer, and move before overthinking.'}
-                {step === 'result' && 'Be honest—every real attempt counts toward your mission.'}
-                {step === 'feedback' && 'Lock in your feedback and keep your momentum moving.'}
+                {step === 'where' && 'Pick your spot for quick tips, a starter, and a countdown'}
+                {step === 'prep' && 'Check the tips, start the timer, and move before overthinking'}
+                {step === 'result' && 'Be honest, every real attempt counts toward your mission'}
+                {step === 'feedback' && 'Save your rep and keep your streak moving'}
               </p>
             </div>
           </div>
@@ -415,11 +411,11 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
                   <button
                     type="button"
                     onClick={() => setStarterIdx((i) => i + 1)}
-                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors hover:bg-white/5"
+                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors hover:bg-white/5"
                     style={{ color: 'var(--accent-primary)' }}
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
-                    Shuffle
+                    shuffle ({(starterIdx % spot.starters.length) + 1}/{spot.starters.length})
                   </button>
                 </div>
                 <p className="text-sm font-semibold leading-relaxed">“{currentStarter}”</p>
@@ -480,7 +476,7 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
                   <Trophy className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-sm font-bold">I got her number / socials</div>
+                  <div className="text-sm font-semibold">I got her number</div>
                   <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                     Rate out of 10, get feedback, and claim +75 XP
                   </div>
@@ -620,52 +616,11 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
 
               {/* Quick Save Fields */}
               <div className="space-y-3">
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setContactType('exchanged_numbers')}
-                    className="flex-1 rounded-xl border py-2 text-xs font-bold transition-colors"
-                    style={{
-                      backgroundColor:
-                        contactType === 'exchanged_numbers' ? 'var(--accent-soft)' : 'var(--bg-input)',
-                      borderColor:
-                        contactType === 'exchanged_numbers'
-                          ? 'var(--accent-primary)'
-                          : 'var(--border-subtle)',
-                      color:
-                        contactType === 'exchanged_numbers'
-                          ? 'var(--accent-primary)'
-                          : 'var(--text-secondary)',
-                    }}
-                  >
-                    Phone number
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setContactType('exchanged_social')}
-                    className="flex-1 rounded-xl border py-2 text-xs font-bold transition-colors"
-                    style={{
-                      backgroundColor:
-                        contactType === 'exchanged_social' ? 'var(--accent-soft)' : 'var(--bg-input)',
-                      borderColor:
-                        contactType === 'exchanged_social'
-                          ? 'var(--accent-primary)'
-                          : 'var(--border-subtle)',
-                      color:
-                        contactType === 'exchanged_social'
-                          ? 'var(--accent-primary)'
-                          : 'var(--text-secondary)',
-                    }}
-                  >
-                    Social media
-                  </button>
-                </div>
-
                 <input
                   type="text"
                   value={personName}
                   onChange={(e) => setPersonName(e.target.value)}
-                  placeholder="Her name or nickname (optional — adds to People tracker)"
+                  placeholder="Her name or nickname (optional)"
                   maxLength={80}
                   className="w-full rounded-xl border px-3.5 py-2.5 text-sm"
                   style={{

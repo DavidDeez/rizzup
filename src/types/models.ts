@@ -18,7 +18,6 @@ export interface UserSettings {
 export type ApproachOutcome =
   | 'friendly_conversation'
   | 'exchanged_numbers'
-  | 'exchanged_social'
   | 'unavailable'
   | 'not_interested'
   | 'no_meaningful_conversation';
@@ -38,13 +37,7 @@ export const APPROACH_OUTCOMES: {
   {
     value: 'exchanged_numbers',
     label: 'Exchanged numbers',
-    shortLabel: 'Numbers',
-    contactBonus: true,
-  },
-  {
-    value: 'exchanged_social',
-    label: 'Exchanged social media',
-    shortLabel: 'Socials',
+    shortLabel: 'Got number',
     contactBonus: true,
   },
   {
@@ -62,7 +55,7 @@ export const APPROACH_OUTCOMES: {
   {
     value: 'no_meaningful_conversation',
     label: 'No meaningful conversation',
-    shortLabel: 'Brief / none',
+    shortLabel: 'Brief chat',
     contactBonus: false,
   },
 ];
@@ -154,7 +147,7 @@ export interface AppData {
   people: Person[];
   completedChallengeDates: string[]; // YYYY-MM-DD[]
   celebratedDates: string[]; // YYYY-MM-DD[]
-  lastNotifiedDate?: string; // YYYY-MM-DD
+  lastNotifiedSlot?: string; // YYYY-MM-DD-HH (for 4-hour reminder slots 8, 12, 16, 20)
   longestStreakRecord: number;
 }
 

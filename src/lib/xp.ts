@@ -10,7 +10,7 @@ export const XP_VALUES = {
 } as const;
 
 export function hasContactBonus(outcome: ApproachOutcome): boolean {
-  return outcome === 'exchanged_numbers' || outcome === 'exchanged_social';
+  return outcome === 'exchanged_numbers';
 }
 
 export interface XpStats {

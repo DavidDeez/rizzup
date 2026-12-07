@@ -14,17 +14,22 @@ export const APPROACH_SPOTS: SpotConfig[] = [
     label: 'Class / Campus',
     shortDesc: 'Lecture hall, library, or hallway',
     guidelines: [
-      'Sit nearby or catch her right before or after class—never interrupt mid-lecture.',
-      'Use the shared context (professor, notes, assignment) so it feels effortless.',
-      'Keep your tone relaxed, smile, and introduce yourself naturally within the first 20 seconds.',
-      'If she has headphones on or looks rushed, keep it brief and respect her focus.',
+      'Sit nearby or catch her right before or after class. Never talk over the lecturer.',
+      'Use something in front of both of you, like the notes or the assignment, so it feels natural.',
+      'Keep your voice relaxed, smile, and tell her your name early.',
+      'If she has headphones in or looks busy, keep it short and let her get back to work.',
     ],
     starters: [
-      'Hey, did you catch what the professor said about the deadline? By the way, I’m [Your Name].',
-      'Quick question—are you actually enjoying this class or just surviving it like the rest of us?',
-      'I’ve seen you around this building a few times and figured I should finally say hi.',
-      'Wait, your notes look way more organized than mine—what’s your secret?',
-      'Random question, do you know if there’s a good coffee spot near this hall?',
+      'Hey, did you catch what the lecturer said about the deadline? I am [Your Name] by the way.',
+      'Quick question, are you actually liking this class or just trying to pass it?',
+      'I have seen you around this building a few times and figured I should finally say hi.',
+      'Your notes look way neater than mine. How do you keep up in here?',
+      'Do you know if there is a decent place to grab food near this hall?',
+      'Hey, is anyone sitting here? I am trying to stay awake today.',
+      'Wait, did we have a quiz today or am I stressing for nothing?',
+      'Hey, I like your bag. What are you studying here?',
+      'Do you actually understand this topic, or is everyone just nodding along?',
+      'Hi, I am [Your Name]. I am trying to meet more people in this department.',
     ],
   },
   {
@@ -32,17 +37,22 @@ export const APPROACH_SPOTS: SpotConfig[] = [
     label: 'Street / Walking',
     shortDesc: 'Sidewalk, mall, or transit',
     guidelines: [
-      'Approach from the front or side—never sneak up from behind or block her path.',
-      'Hold relaxed eye contact, smile, and keep a respectful arm-and-a-half distance.',
-      'Acknowledge that it’s spontaneous—directness works best when people are on the move.',
-      'Keep it under 90 seconds unless she stops and leans into the conversation.',
+      'Come from the front or side so you do not startle her. Never block her way.',
+      'Make eye contact, smile, and leave comfortable space between you.',
+      'Be upfront since it is out of the blue. Direct and polite works best here.',
+      'Keep it under a minute unless she slows down and keeps talking.',
     ],
     starters: [
-      'Hey, I know this is totally random, but I liked your style and wanted to say hi before you disappeared.',
-      'Excuse me—quick second! You have really great energy, I would’ve regretted not introducing myself.',
-      'Hey, I’m in a bit of a rush too, so I’ll keep this quick—I noticed your jacket and had to say hi.',
-      'Hi! Completely out of the blue, but you caught my eye and I wanted to meet you properly.',
-      'Hey, do you have 30 seconds? I’m [Your Name], I just walked past and thought I’d say hello.',
+      'Hey, I know this is random, I liked your style and wanted to say hi before you walked off.',
+      'Excuse me for a second. You have great energy and I wanted to introduce myself.',
+      'Hey, I will keep this quick since you are heading somewhere. I noticed your outfit and had to say hi.',
+      'Hi, completely out of nowhere, you caught my eye and I wanted to meet you.',
+      'Hey, got 30 seconds? I am [Your Name], I just walked past and wanted to say hello.',
+      'Excuse me, I like your sneakers. Where did you get them?',
+      'Hey, sorry to stop you, you looked really friendly and I figured I would say hi.',
+      'Hi! I am trying to stop walking past cool people without saying anything. I am [Your Name].',
+      'Excuse me, you have a really nice smile. Are you heading somewhere busy right now?',
+      'Hey, random question, do you live around this area or just passing through?',
     ],
   },
   {
@@ -50,17 +60,22 @@ export const APPROACH_SPOTS: SpotConfig[] = [
     label: 'Church / Community',
     shortDesc: 'After service, fellowship, or lobby',
     guidelines: [
-      'Wait until after service or during fellowship/coffee hour—keep it warm and respectful.',
-      'Lead with genuine friendliness and curiosity about the community or message.',
-      'Be polite, unhurried, and avoid overly flashy pickup lines—authenticity shines here.',
-      'Offer to grab coffee with the group or exchange numbers to stay connected for the next event.',
+      'Wait until after service or during fellowship time. Keep it warm and respectful.',
+      'Be genuinely friendly and ask about the service or how long she has been coming.',
+      'Skip cheesy lines. Being normal and polite goes a long way here.',
+      'If the chat goes well, ask for her number so you can say hi next week.',
     ],
     starters: [
-      'Hey! Have you been coming to this church for a while, or are you pretty new here too?',
-      'Hi, I’m [Your Name]—what did you think of today’s message?',
-      'I don’t think we’ve met yet! Are you involved in any of the groups here?',
-      'Hey, great service today. I’m trying to actually meet more people instead of sneaking out right after.',
-      'Hi! I noticed you during worship and wanted to come say hello properly—I’m [Your Name].',
+      'Hey! Have you been coming to this church for a while, or are you new here too?',
+      'Hi, I am [Your Name]. What did you think of the sermon today?',
+      'I do not think we have met yet. Are you in any of the groups here?',
+      'Great service today. I am trying to actually meet people instead of rushing straight home.',
+      'Hi, I noticed you during worship and wanted to come say hello. I am [Your Name].',
+      'Hey, do you know if they still do the youth hangout after service?',
+      'Good morning! You look familiar, do you come to the first service usually?',
+      'Hey, I really liked the choir today. Do you sing or serve in any unit here?',
+      'Hi, I am [Your Name]. How has your week been treating you?',
+      'Hey, nice outfit for Sunday. Did you come with family or friends today?',
     ],
   },
   {
@@ -68,17 +83,22 @@ export const APPROACH_SPOTS: SpotConfig[] = [
     label: 'Cafe / Restaurant',
     shortDesc: 'Coffee line, table, or bookstore',
     guidelines: [
-      'Wait for a natural pause—standing in line, grabbing napkins, or when she glances up.',
-      'Avoid hovering if she’s deep in a laptop call; read her body language first.',
-      'Comment on her drink, book, or the vibe of the cafe, then introduce yourself.',
-      'If she’s smiling and engaging, ask if you can join for two minutes or exchange numbers.',
+      'Wait for a natural moment, like standing in line or when she looks up from her screen.',
+      'Do not hover if she is on a call or locked into work.',
+      'Mention her drink, book, or the spot itself, then introduce yourself.',
+      'If she smiles and chats back, ask if you can sit for a minute or grab her number.',
     ],
     starters: [
-      'Hey, what did you order? That actually looks way better than what I was about to get.',
-      'Quick question—is that book worth reading or are you just pretending to be productive?',
-      'Hi, I’m [Your Name]. I’m taking a quick break from my screen and figured I’d say hello.',
-      'Is this your go-to coffee spot, or are you trying it out for the first time?',
-      'Excuse me, I love the vibe of your outfit—had to say hi before I grab my coffee.',
+      'Hey, what did you order? That looks way better than what I was going to get.',
+      'Is that book actually good or are you just pretending to be productive?',
+      'Hi, I am [Your Name]. Taking a quick break from my phone and wanted to say hello.',
+      'Is this your regular coffee spot or your first time here?',
+      'Excuse me, I like your jacket. Had to say hi before I grab my drink.',
+      'Hey, do you know if the food here is actually worth the wait?',
+      'Quick question, what is the best thing on this menu?',
+      'Hi, you look super focused. What are you working on today?',
+      'Hey, is the Wi-Fi in here actually decent or should I give up now?',
+      'Excuse me, I like the vibe you have going on. Mind if I say hi for a second?',
     ],
   },
   {
@@ -86,17 +106,22 @@ export const APPROACH_SPOTS: SpotConfig[] = [
     label: 'Gym / Fitness',
     shortDesc: 'Between sets, lobby, or juice bar',
     guidelines: [
-      'Never interrupt mid-set or while she has headphones locked in—wait for a clear break or the lobby.',
-      'Keep it light, friendly, and brief so she never feels cornered in her workout space.',
-      'Avoid commenting on her body; compliment her discipline, sneakers, or routine instead.',
-      'If she gives a short answer, smile, wish her a great workout, and move on smoothly.',
+      'Never interrupt mid-set. Wait until she is resting, getting water, or in the lobby.',
+      'Keep it light and short so she never feels trapped during her workout.',
+      'Compliment her consistency or shoes rather than her body.',
+      'If she gives a short reply, smile, wish her a good workout, and move on.',
     ],
     starters: [
-      'Hey, quick question between sets—are you training for something specific or just staying locked in?',
-      'I’ve seen you crush workouts here a few times and figured I should finally say hi—I’m [Your Name].',
-      'Respect for actually showing up today—what are you hitting, legs or upper body?',
-      'Hey, random question, do you know if the smoothie bar here is actually good?',
-      'Hi! I won’t hold up your workout, just wanted to say hello since we’re always on the same schedule.',
+      'Hey, between sets, are you training for something specific or just staying consistent?',
+      'I have seen you put in work here a few times and figured I should say hi. I am [Your Name].',
+      'Respect for showing up today. What are you hitting, legs or upper body?',
+      'Random question, is the smoothie bar here actually any good?',
+      'Hi, I will not hold up your workout, just wanted to say hello since we are always on the same schedule.',
+      'Hey, are you using this bench after this set? By the way, I am [Your Name].',
+      'Nice sneakers, are those good for lifting?',
+      'How do you stay motivated to come in at this hour?',
+      'Hey, you look like you know what you are doing in here. How long have you been training?',
+      'Hi! Quick hello before I head out, I am [Your Name].',
     ],
   },
   {
@@ -104,17 +129,22 @@ export const APPROACH_SPOTS: SpotConfig[] = [
     label: 'Event / Party',
     shortDesc: 'Mixer, concert, or gathering',
     guidelines: [
-      'Use open body language—stand tall, shoulders relaxed, drink at waist level.',
-      'People are here to socialize, so smile and open within 3 seconds of making eye contact.',
-      'Ask how she knows the host or what brought her out tonight to spark easy flow.',
-      'Listen actively and follow up on what she says instead of rehearsing your next line.',
+      'Stand tall, keep your shoulders relaxed, and smile when you make eye contact.',
+      'People come to events to talk, so walk over right away instead of circling the room.',
+      'Ask how she knows the host or what brought her out tonight.',
+      'Actually listen to her answer instead of thinking about your next line.',
     ],
     starters: [
-      'Hey! How do you know the host—or did you just crash for the music like I did?',
-      'Hi, I’m [Your Name]. What’s been the highlight of your night so far?',
-      'You look like you’re actually having a good time—what brought you out tonight?',
-      'Quick debate: is this playlist carrying the night or does it need help?',
-      'Hey, I noticed you across the room and wanted to come introduce myself before the night flies by.',
+      'Hey! How do you know the host, or did you just come for the music?',
+      'Hi, I am [Your Name]. What has been the best part of your night so far?',
+      'You look like you are actually having a good time. What brought you out tonight?',
+      'Quick question, is this DJ carrying the night or does the playlist need help?',
+      'Hey, I noticed you from across the room and wanted to come introduce myself.',
+      'Hi, have you tried the food here yet or should I skip it?',
+      'Hey, are you here with a big group or just a few friends?',
+      'I am trying to meet at least three new people tonight. Hi, I am [Your Name].',
+      'Wait, I love your outfit. Did you plan that for tonight?',
+      'Hey, how are you liking this spot so far?',
     ],
   },
   {
@@ -122,17 +152,22 @@ export const APPROACH_SPOTS: SpotConfig[] = [
     label: 'Anywhere',
     shortDesc: 'Park, store, airport, or random spot',
     guidelines: [
-      'Move within 3 seconds before your brain invents an excuse.',
-      'Stand tall, breathe out, smile genuinely, and speak clearly—not too fast.',
-      'Use whatever is happening right around you, then pivot cleanly to your name.',
-      'Remember: a polite hello is always welcome when you read cues and respect her answer.',
+      'Move within a few seconds before you talk yourself out of it.',
+      'Breathe out, stand relaxed, smile, and speak clearly without rushing.',
+      'Say something about what is happening right around you, then share your name.',
+      'A polite hello is always fine as long as you read her vibe and respect her space.',
     ],
     starters: [
-      'Hey, this is totally spontaneous, but you seemed really approachable and I wanted to say hi—I’m [Your Name].',
-      'Hi! Quick question—do you always look this put-together on a normal day, or is there an occasion?',
-      'Excuse me, I’m trying to break the habit of staring at my phone in public—hi, I’m [Your Name].',
-      'Hey, I noticed your style from over there and figured I’d come say hello.',
-      'Hi! Completely random, how’s your day treating you so far?',
+      'Hey, this is random, you seemed really approachable and I wanted to say hi. I am [Your Name].',
+      'Hi! Quick question, do you always dress this well on a normal day?',
+      'Excuse me, I am trying to stop staring at my phone in public. Hi, I am [Your Name].',
+      'Hey, I noticed your style from over there and figured I would come say hello.',
+      'Hi, completely out of the blue, how is your day going so far?',
+      'Hey, you have really good energy. Mind if I introduce myself?',
+      'Excuse me, quick question, are you from around here?',
+      'Hi! I was about to walk right past and figured why not say hello. I am [Your Name].',
+      'Hey, I like your vibe. What are you up to today?',
+      'Hello! Sorry for the random intro, I just wanted to say hi and meet you.',
     ],
   },
 ];
@@ -150,71 +185,119 @@ export interface RatingFeedback {
 export function getRatingFeedback(rating: number): RatingFeedback {
   if (rating >= 9) {
     return {
-      headline: `${rating}/10 — Heavyweight pull`,
-      body: 'Most guys freeze up and just stare when someone is a 9 or 10. You actually stepped up, held your composure, and closed the contact.',
+      headline: `${rating}/10. Big league pull`,
+      body: 'Most guys freeze up and just stare when someone is a 9 or 10. You actually walked over, stayed cool, and got her number.',
       encouragement:
-        'Elite execution. Follow up within 24 hours with a light callback to what you talked about—no overthinking.',
+        'Great job. Text her within 24 hours and mention something simple from your chat.',
     };
   }
   if (rating >= 7) {
     return {
-      headline: `${rating}/10 — Strong connection`,
-      body: 'High attraction and real momentum. You didn’t wait for a "perfect moment"—you created one and walked away with her contact.',
+      headline: `${rating}/10. Solid connection`,
+      body: 'You did not wait for a lucky moment. You walked over, started a real conversation, and left with her number.',
       encouragement:
-        'Big win for your confidence today. Send a relaxed, memorable first text while the vibe is still fresh.',
+        'Big win for your confidence today. Send a relaxed first text while she still remembers the vibe.',
     };
   }
   if (rating >= 5) {
     return {
-      headline: `${rating}/10 — Solid rep & real spark`,
-      body: 'Great social rep! Chemistry often grows way faster in real conversation than on first glance, and every number builds your fluency.',
+      headline: `${rating}/10. Good rep`,
+      body: 'Real chemistry often shows up once you start talking, and every number makes the next approach even easier.',
       encouragement:
-        'You showed up, initiated, and earned her contact. That’s how real confidence is forged—keep stacking reps.',
+        'You stepped up and closed cleanly. Keep stacking these reps.',
     };
   }
   return {
-    headline: `${rating}/10 — Warm-up rep locked in`,
-    body: 'Not every spark has to be a movie moment—practicing warmth, conversation, and closing keeps your social muscle sharp for when it really counts.',
+    headline: `${rating}/10. Warm up rep done`,
+    body: 'Not every chat has to be a movie scene. Practicing warmth and getting numbers keeps your confidence sharp.',
     encouragement:
-      'You still took action and connected respectfully. Keep your standards honest and your momentum high.',
+      'You took action and stayed respectful. Keep your momentum going.',
   };
 }
 
 const TURNED_DOWN_MESSAGES = [
   {
-    headline: 'Respect for taking the shot.',
-    body: 'Getting turned down doesn’t make you weak—standing on the sidelines does. You stepped up, stayed composed, and got a real rep in. That counts 100% toward your daily quota.',
+    headline: 'Respect for taking the shot',
+    body: 'Getting turned down does not make you weak. Standing there doing nothing does. You walked over, handled it well, and it counts toward your daily quota.',
   },
   {
-    headline: 'Rejection is just data, never a verdict.',
-    body: 'She might be taken, busy, or simply not a match—none of that lowers your value. Every confident man has taken dozens of polite "no"s with a smile. Log the rep and keep moving.',
+    headline: 'She said no, and you are still fine',
+    body: 'She could be taken, busy, or just not in the mood. None of that says anything bad about you. Log the rep and keep moving.',
   },
   {
-    headline: 'You beat 95% of guys just by walking over.',
-    body: 'Most people let fear win before they even say hello. You faced the discomfort head-on and walked away with your self-respect intact. That’s real growth.',
+    headline: 'You already beat most guys',
+    body: 'Most people let nerves win before they even say hello. You faced it and walked away with your head high.',
   },
   {
-    headline: 'Brush it off—your skin just got thicker.',
-    body: 'The sting fades in two minutes, but the courage you just practiced stays with you. Log it, claim your +50 XP, and take the next shot when you see it.',
+    headline: 'Thick skin comes from reps like this',
+    body: 'The awkward feeling fades in two minutes, but the guts you just showed stay with you. Claim your 50 XP.',
+  },
+  {
+    headline: 'Clean attempt, zero regret',
+    body: 'You will not go home tonight wondering what would have happened. You found out in 30 seconds and kept your dignity.',
+  },
+  {
+    headline: 'Every confident guy takes nos',
+    body: 'Nobody bats 100 percent. Taking a polite no with a smile is literally what real confidence looks like.',
+  },
+  {
+    headline: 'Good practice, move on smoothly',
+    body: 'You got the hard part out of the way. The next conversation today is going to feel twice as easy.',
+  },
+  {
+    headline: 'Your quota does not care about the outcome',
+    body: 'Showing up is the whole point. You stepped up, kept it respectful, and earned the rep.',
+  },
+  {
+    headline: 'Brush it off and stay warm',
+    body: 'One no does not ruin your day unless you let it. Smile, shake it off, and keep your energy up.',
+  },
+  {
+    headline: 'Courage over comfort',
+    body: 'You chose to act instead of hiding on your phone. That is a win every single time.',
   },
 ];
 
 const FROZE_ROASTS = [
   {
-    headline: 'Wait… you really folded?',
-    body: 'You had the starter, you had the timer, and you still let a 5-second walk defeat you? Your comfort zone is laughing right now. Shake it off and go talk to the next person you see.',
+    headline: 'Wait, you really folded?',
+    body: 'You had the starter, you had the timer, and you still let a 5 second walk beat you. Shake it off and go talk to the next girl you see.',
   },
   {
-    headline: 'Zero shots taken, zero chance.',
-    body: 'You’re overthinking like you’re defusing a bomb—it’s literally just saying hello. Stop letting your brain bully you into staying invisible. Hit "Run it back" and prove you’re not soft.',
+    headline: 'Zero shots, zero chance',
+    body: 'You are overthinking like you are defusing a bomb. It is literally just saying hello. Hit run it back and move your feet.',
   },
   {
-    headline: 'Bro, the floor wasn’t even lava.',
-    body: 'Every time you chicken out, you train your brain to stay scared. Is that really who you’re trying to be today? Take a breath, reset the timer, and actually move your feet this time.',
+    headline: 'The floor was not even lava',
+    body: 'Every time you back out, you teach your brain to stay scared. Reset the timer and actually walk over this time.',
   },
   {
-    headline: 'Your inner critic just scored an easy win.',
-    body: 'You opened RIZZUP to build courage, not to spectate from the bleachers. Nobody is watching you as closely as you think—stop stalling and go get one honest rep.',
+    headline: 'Your nerves just won for free',
+    body: 'You opened this app to build guts, not to watch from the corner. Nobody is staring at you. Go get one honest rep.',
+  },
+  {
+    headline: 'Still hiding behind your screen?',
+    body: 'Reading conversation starters does nothing if you never open your mouth. Put the phone down and go say hi.',
+  },
+  {
+    headline: 'You let a 10 second timer scare you',
+    body: 'Worst case she says she is busy and you walk away completely fine. Stop acting like it is life or death.',
+  },
+  {
+    headline: 'Comfort zone 1, you 0',
+    body: 'Are you really going to let today end like that? Take a breath, restart the timer, and get the score back.',
+  },
+  {
+    headline: 'All that thinking for nothing',
+    body: 'While you were planning the perfect opener in your head, the moment walked right past you. Keep it simple next time.',
+  },
+  {
+    headline: 'Do not make freezing a habit',
+    body: 'Hesitating gets easier every time you do it. Break the pattern right now on the very next opportunity.',
+  },
+  {
+    headline: 'Come on, you are better than that',
+    body: 'You already know you can talk to people. Stop psyching yourself out, hit run it back, and go say hello.',
   },
 ];
 

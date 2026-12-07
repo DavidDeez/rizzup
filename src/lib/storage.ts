@@ -108,7 +108,7 @@ export function normalizeAppData(input: Partial<AppData>): AppData {
       ? input.completedChallengeDates
       : [],
     celebratedDates: Array.isArray(input.celebratedDates) ? input.celebratedDates : [],
-    lastNotifiedDate: typeof input.lastNotifiedDate === 'string' ? input.lastNotifiedDate : undefined,
+    lastNotifiedSlot: typeof input.lastNotifiedSlot === 'string' ? input.lastNotifiedSlot : undefined,
     longestStreakRecord: Number(input.longestStreakRecord) || 0,
   };
 }

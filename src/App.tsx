@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import type { Approach, NavTab, Person } from './types/models';
 import { getCurrentUser, logOutLocal, type AuthUser } from './lib/auth';
+import { getNotificationPermission, requestNotificationPermission } from './lib/notifications';
 import { AuthScreen } from './components/AuthScreen';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
@@ -14,11 +15,40 @@ import { PersonDetailModal } from './components/PersonDetailModal';
 import { SettingsModal } from './components/SettingsModal';
 import { FireStreakCelebration } from './components/FireStreakCelebration';
 import { LiveApproachCoachModal } from './components/LiveApproachCoachModal';
+import { NotificationPromptModal } from './components/NotificationPromptModal';
+
+const NOTIF_PROMPT_KEY = 'rizzup_notif_prompt_dismissed_v1';
 
 function AppShell() {
-  const { data, celebration, dismissCelebration } = useApp();
+  const { data, celebration, dismissCelebration, updateSettings } = useApp();
   const [user, setUser] = useState<AuthUser | null>(() => getCurrentUser());
   const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [notifPromptOpen, setNotifPromptOpen] = useState(false);
+
+  // Prompt to accept notifications once the user is in the app
+  useEffect(() => {
+    if (!user) return;
+    const perm = getNotificationPermission();
+    const dismissed = localStorage.getItem(NOTIF_PROMPT_KEY) === '1';
+    if (!dismissed && !data.settings.notificationsEnabled && perm === 'default') {
+      const t = window.setTimeout(() => setNotifPromptOpen(true), 600);
+      return () => window.clearTimeout(t);
+    }
+  }, [user, data.settings.notificationsEnabled]);
+
+  const handleAllowNotifications = async () => {
+    setNotifPromptOpen(false);
+    localStorage.setItem(NOTIF_PROMPT_KEY, '1');
+    const perm = await requestNotificationPermission();
+    if (perm === 'granted') {
+      updateSettings({ notificationsEnabled: true });
+    }
+  };
+
+  const handleDismissNotifications = () => {
+    setNotifPromptOpen(false);
+    localStorage.setItem(NOTIF_PROMPT_KEY, '1');
+  };
 
   // Modals
   const [liveCoachOpen, setLiveCoachOpen] = useState(false);
@@ -141,6 +171,12 @@ function AppShell() {
         payload={celebration}
         animationsEnabled={data.settings.animationsEnabled}
         onContinue={dismissCelebration}
+      />
+
+      <NotificationPromptModal
+        open={notifPromptOpen}
+        onAllow={handleAllowNotifications}
+        onDismiss={handleDismissNotifications}
       />
     </>
   );

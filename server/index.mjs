@@ -8,6 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 4000;
+const ADMIN_EMAIL = 'davidolukayode2@gmail.com';
 const TOKEN_SECRET = process.env.RIZZUP_TOKEN_SECRET || 'rizzup-local-dev-secret-change-in-prod';
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
@@ -185,7 +186,20 @@ app.post('/api/auth/login', (req, res) => {
 
 app.get('/api/auth/me', requireAuth, (req, res) => {
   const { id, name, email, createdAt } = req.user;
-  res.json({ user: { id, name, email, createdAt } });
+  res.json({
+    user: { id, name, email, createdAt, isAdmin: email === ADMIN_EMAIL },
+  });
+});
+
+app.get('/api/admin/stats', requireAuth, (req, res) => {
+  if (req.user.email !== ADMIN_EMAIL) {
+    return res.status(403).json({ error: 'Admin access required.' });
+  }
+  const db = readDb();
+  res.json({
+    totalUsers: db.users.length,
+    adminEmail: ADMIN_EMAIL,
+  });
 });
 
 app.get('/api/data', requireAuth, (req, res) => {

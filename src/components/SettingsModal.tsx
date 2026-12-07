@@ -54,6 +54,7 @@ export function SettingsModal({ open, user, onLogOut, onClose }: SettingsModalPr
   if (!open) return null;
 
   const { settings } = data;
+  const isAdmin = user?.email?.trim().toLowerCase() === 'davidolukayode2@gmail.com';
 
   const handleToggleNotifications = async () => {
     if (settings.notificationsEnabled) {
@@ -305,9 +306,9 @@ export function SettingsModal({ open, user, onLogOut, onClose }: SettingsModalPr
                       )}
                     </div>
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold">Daily quota notifications</div>
+                      <div className="text-sm font-semibold">daily quota notifications</div>
                       <div className="text-xs leading-snug" style={{ color: 'var(--text-secondary)' }}>
-                        Reminds you if your daily approaches aren’t done yet ({notifPermission})
+                        Reminds you every 4 hours from 8am to 11pm ({notifPermission})
                       </div>
                     </div>
                   </div>
@@ -331,22 +332,8 @@ export function SettingsModal({ open, user, onLogOut, onClose }: SettingsModalPr
                   </button>
                 </div>
 
-                {settings.notificationsEnabled && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-                    <label className="flex items-center gap-2 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-                      <span>Reminder time</span>
-                      <input
-                        type="time"
-                        value={settings.reminderTime || '18:00'}
-                        onChange={(e) => updateSettings({ reminderTime: e.target.value })}
-                        className="rounded-lg border px-2.5 py-1 text-xs font-semibold"
-                        style={{
-                          backgroundColor: 'var(--bg-card)',
-                          borderColor: 'var(--border-strong)',
-                          color: 'var(--text-primary)',
-                        }}
-                      />
-                    </label>
+                {settings.notificationsEnabled && isAdmin && (
+                  <div className="flex items-center justify-end pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
                     <button
                       type="button"
                       onClick={handleTestNotification}
@@ -356,75 +343,89 @@ export function SettingsModal({ open, user, onLogOut, onClose }: SettingsModalPr
                         color: 'var(--accent-primary)',
                       }}
                     >
-                      Test alert
+                      test alert
                     </button>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Data & Backup */}
-            <div className="space-y-3 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-              <div className="flex items-center gap-2 text-sm font-bold">
-                <ShieldCheck className="h-4 w-4" style={{ color: 'var(--success)' }} />
-                Local data & privacy
-              </div>
+            {/* Admin Settings — strictly for davidolukayode2@gmail.com */}
+            {isAdmin && (
+              <div className="space-y-3 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <ShieldCheck className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
+                    admin settings
+                  </div>
+                  <span
+                    className="rounded-md border px-2 py-0.5 text-[10px] font-semibold"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      borderColor: 'var(--accent-ring)',
+                      color: 'var(--accent-primary)',
+                    }}
+                  >
+                    admin
+                  </span>
+                </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleExport}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors hover:bg-white/5"
-                  style={{ borderColor: 'var(--border-strong)' }}
-                >
-                  <Download className="h-4 w-4" />
-                  Export JSON
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors hover:bg-white/5"
-                  style={{ borderColor: 'var(--border-strong)' }}
-                >
-                  <Upload className="h-4 w-4" />
-                  Import JSON
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="application/json,.json"
-                  onChange={handleImportChange}
-                  className="hidden"
-                />
-              </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleExport}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors hover:bg-white/5"
+                    style={{ borderColor: 'var(--border-strong)' }}
+                  >
+                    <Download className="h-4 w-4" />
+                    export json
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors hover:bg-white/5"
+                    style={{ borderColor: 'var(--border-strong)' }}
+                  >
+                    <Upload className="h-4 w-4" />
+                    import json
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    onChange={handleImportChange}
+                    className="hidden"
+                  />
+                </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setConfirmResetStreak(true)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors hover:bg-amber-500/10"
-                  style={{
-                    borderColor: 'var(--border-strong)',
-                    color: 'var(--accent-amber)',
-                  }}
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  Reset active streak
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDeleteAll(true)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors hover:bg-red-500/10"
-                  style={{
-                    borderColor: 'var(--danger-soft)',
-                    color: 'var(--danger)',
-                  }}
-                >
-                  <Trash2 className="h-4 w-4" />
-                  Delete all data
-                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmResetStreak(true)}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors hover:bg-amber-500/10"
+                    style={{
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--accent-amber)',
+                    }}
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    reset active streak
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteAll(true)}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors hover:bg-red-500/10"
+                    style={{
+                      borderColor: 'var(--danger-soft)',
+                      color: 'var(--danger)',
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    delete all data
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

@@ -27,7 +27,7 @@ import { computeStreakStats, getMilestoneTier, type StreakStats } from '../lib/s
 import { XP_VALUES, computeXpStats, hasContactBonus, type XpStats } from '../lib/xp';
 import { computeAchievements } from '../lib/achievements';
 import { playChallengeSound, playLogSound, playStreakCelebrationSound } from '../lib/sounds';
-import { isPastReminderTime, sendLocalNotification } from '../lib/notifications';
+import { getActiveReminderSlot, sendLocalNotification } from '../lib/notifications';
 
 export interface LogApproachInput {
   personId?: string;
@@ -168,37 +168,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [isQuotaReminderDue, setIsQuotaReminderDue] = useState(false);
 
-  // Check daily quota reminder schedule every 30s
+  // Check daily quota reminder every 4 hours from 8am to 11pm (8:00, 12:00, 16:00, 20:00)
   useEffect(() => {
     const evaluateReminder = () => {
-      const due =
-        !streakStats.todayQuotaMet && isPastReminderTime(data.settings.reminderTime, new Date());
+      const slot = getActiveReminderSlot(todayKey, new Date());
+      const due = !streakStats.todayQuotaMet && slot !== null;
       setIsQuotaReminderDue(due);
 
       if (
         due &&
+        slot &&
         data.settings.notificationsEnabled &&
-        data.lastNotifiedDate !== todayKey
+        data.lastNotifiedSlot !== slot
       ) {
         const remaining = Math.max(1, data.settings.dailyQuota - streakStats.todayCount);
         const sent = sendLocalNotification(
-          'RIZZUP — Daily Quota Reminder',
-          `${streakStats.todayCount}/${data.settings.dailyQuota} approaches done today. ${remaining} more to protect your ${streakStats.currentStreak}-day streak.`
+          'RIZZUP Daily Quota',
+          `${streakStats.todayCount}/${data.settings.dailyQuota} approaches done today. ${remaining} left to keep your ${streakStats.currentStreak}-day streak going.`
         );
         if (sent) {
-          setData((prev) => ({ ...prev, lastNotifiedDate: todayKey }));
+          setData((prev) => ({ ...prev, lastNotifiedSlot: slot }));
         }
       }
     };
 
     evaluateReminder();
-    const timer = window.setInterval(evaluateReminder, 30_000);
+    const timer = window.setInterval(evaluateReminder, 60_000);
     return () => window.clearInterval(timer);
   }, [
     data.settings.notificationsEnabled,
-    data.settings.reminderTime,
     data.settings.dailyQuota,
-    data.lastNotifiedDate,
+    data.lastNotifiedSlot,
     streakStats.todayQuotaMet,
     streakStats.todayCount,
     streakStats.currentStreak,

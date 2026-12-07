@@ -11,8 +11,16 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PERSON_STATUSES, type PersonStatus } from '../types/models';
-import { getInitials } from '../lib/storage';
 import { formatRelativeDate } from '../lib/dates';
+import { PersonAvatar } from '../components/PersonAvatar';
+
+const STATUS_PRIORITY: Record<PersonStatus, number> = {
+  dating: 0,
+  planning_date: 1,
+  talking: 2,
+  approached: 3,
+  stopped_talking: 4,
+};
 
 type PeopleFilterTab = 'all' | 'talking' | 'dates' | 'stopped' | 'archived';
 
@@ -40,10 +48,13 @@ export function PeoplePage({ onAddPerson, onSelectPerson }: PeoplePageProps) {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return [...data.people]
-      .sort(
-        (a, b) =>
+      .sort((a, b) => {
+        const rankDiff = (STATUS_PRIORITY[a.status] ?? 3) - (STATUS_PRIORITY[b.status] ?? 3);
+        if (rankDiff !== 0) return rankDiff;
+        return (
           new Date(b.lastInteractionDate).getTime() - new Date(a.lastInteractionDate).getTime()
-      )
+        );
+      })
       .filter((p) => {
         if (filter === 'archived') {
           if (!p.archived) return false;
@@ -225,12 +236,7 @@ export function PeoplePage({ onAddPerson, onSelectPerson }: PeoplePageProps) {
                   onClick={() => onSelectPerson(person.id)}
                   className="flex items-start gap-3.5 min-w-0 text-left w-full"
                 >
-                  <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-sm font-extrabold text-white"
-                    style={{ backgroundColor: person.avatarColor }}
-                  >
-                    {getInitials(person.name)}
-                  </div>
+                  <PersonAvatar name={person.name} color={person.avatarColor} size="sm" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="truncate text-base font-bold">{person.name}</h3>

@@ -1,5 +1,8 @@
 export type NotificationPermissionState = 'granted' | 'denied' | 'default' | 'unsupported';
 
+// Every 4 hours between 8:00 AM and 11:00 PM local time
+export const REMINDER_HOURS = [8, 12, 16, 20] as const;
+
 export function getNotificationPermission(): NotificationPermissionState {
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return 'unsupported';
@@ -36,13 +39,20 @@ export function sendLocalNotification(title: string, body: string): boolean {
   }
 }
 
-export function isPastReminderTime(reminderTime: string, now: Date = new Date()): boolean {
-  const [hoursStr, minutesStr] = (reminderTime || '18:00').split(':');
-  const targetHours = Number(hoursStr);
-  const targetMinutes = Number(minutesStr);
-  if (Number.isNaN(targetHours) || Number.isNaN(targetMinutes)) return false;
+/**
+ * Returns the active 4-hour reminder slot key (e.g. "2026-12-07-12")
+ * if current local time is between 8:00 AM and 11:00 PM (23:00),
+ * or null outside that window.
+ */
+export function getActiveReminderSlot(todayKey: string, now: Date = new Date()): string | null {
+  const hour = now.getHours();
+  if (hour < 8 || hour >= 23) return null;
 
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  const targetTotalMinutes = targetHours * 60 + targetMinutes;
-  return currentMinutes >= targetTotalMinutes;
+  let activeHour: number = REMINDER_HOURS[0];
+  for (const h of REMINDER_HOURS) {
+    if (hour >= h) {
+      activeHour = h;
+    }
+  }
+  return `${todayKey}-${String(activeHour).padStart(2, '0')}`;
 }

@@ -20,8 +20,8 @@ import {
   type PersonStatus,
 } from '../types/models';
 import { formatDisplayDate, formatDisplayTime, formatRelativeDate } from '../lib/dates';
-import { getInitials } from '../lib/storage';
 import { ConfirmDialog } from './ConfirmDialog';
+import { PersonAvatar } from './PersonAvatar';
 
 interface PersonDetailModalProps {
   personId: string | null;
@@ -114,12 +114,7 @@ export function PersonDetailModal({
             style={{ borderColor: 'var(--border-subtle)' }}
           >
             <div className="flex items-center gap-4 min-w-0">
-              <div
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold text-white shadow-md"
-                style={{ backgroundColor: person.avatarColor }}
-              >
-                {getInitials(person.name)}
-              </div>
+              <PersonAvatar name={person.name} color={person.avatarColor} size="md" />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 id="person-detail-title" className="truncate text-xl font-extrabold tracking-tight">
