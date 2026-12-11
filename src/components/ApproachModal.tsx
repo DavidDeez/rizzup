@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calendar, Check, MapPin, MessageSquare, Sparkles, User, X, Zap } from 'lucide-react';
+import { Calendar, Check, MapPin, MessageSquare, Sparkles, Star, User, X, Zap } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { APPROACH_OUTCOMES, type Approach, type ApproachOutcome } from '../types/models';
 import { toDateTimeLocalValue, toLocalDateKey } from '../lib/dates';
@@ -26,6 +26,7 @@ export function ApproachModal({
   const [location, setLocation] = useState<string>('');
   const [starter, setStarter] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
+  const [rating, setRating] = useState<number | null>(null);
   const [outcome, setOutcome] = useState<ApproachOutcome>('friendly_conversation');
   const [error, setError] = useState<string>('');
 
@@ -44,6 +45,7 @@ export function ApproachModal({
       setLocation(editingApproach.location || '');
       setStarter(editingApproach.starter || '');
       setNotes(editingApproach.notes || '');
+      setRating(typeof editingApproach.rating === 'number' ? editingApproach.rating : null);
       setOutcome(editingApproach.outcome);
     } else {
       const prePerson = preselectedPersonId
@@ -55,6 +57,7 @@ export function ApproachModal({
       setLocation('');
       setStarter('');
       setNotes('');
+      setRating(null);
       setOutcome('friendly_conversation');
     }
   }, [open, editingApproach, preselectedPersonId, data.people]);
@@ -99,6 +102,7 @@ export function ApproachModal({
       location: location.trim() || undefined,
       starter: starter.trim() || undefined,
       notes: notes.trim() || undefined,
+      rating: rating ?? undefined,
       outcome,
     };
 
@@ -245,6 +249,49 @@ export function ApproachModal({
                         +25 XP
                       </span>
                     ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Rate her out of 10 (optional) */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-sm font-semibold">
+                <Star className="h-4 w-4" strokeWidth={1.75} style={{ color: 'var(--accent-gold)' }} />
+                rate her out of 10
+                <span className="text-xs font-normal" style={{ color: 'var(--text-muted)' }}>
+                  (optional)
+                </span>
+              </span>
+              {rating !== null && (
+                <button
+                  type="button"
+                  onClick={() => setRating(null)}
+                  className="text-xs font-semibold tabular-nums"
+                  style={{ color: 'var(--accent-primary)' }}
+                >
+                  {rating}/10 · clear
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-5 gap-1.5">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
+                const active = rating === num;
+                return (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => setRating(active ? null : num)}
+                    className="rounded-lg border py-2 text-xs font-semibold tabular-nums transition-colors"
+                    style={{
+                      backgroundColor: active ? 'var(--accent-primary)' : 'var(--bg-input)',
+                      borderColor: active ? 'var(--accent-primary)' : 'var(--border-subtle)',
+                      color: active ? '#ffffff' : 'var(--text-primary)',
+                    }}
+                  >
+                    {num}
                   </button>
                 );
               })}

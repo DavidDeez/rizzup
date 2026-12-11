@@ -1,4 +1,12 @@
-export type SpotId = 'class' | 'street' | 'church' | 'cafe' | 'gym' | 'event' | 'anywhere';
+export type SpotId =
+  | 'class'
+  | 'street'
+  | 'church'
+  | 'mosque'
+  | 'cafe'
+  | 'gym'
+  | 'event'
+  | 'anywhere';
 
 export interface SpotConfig {
   id: SpotId;
@@ -76,6 +84,29 @@ export const APPROACH_SPOTS: SpotConfig[] = [
       'Hey, I really liked the choir today. Do you sing or serve in any unit here?',
       'Hi, I am [Your Name]. How has your week been treating you?',
       'Hey, nice outfit for Sunday. Did you come with family or friends today?',
+    ],
+  },
+  {
+    id: 'mosque',
+    label: 'Mosque / Community',
+    shortDesc: 'After prayers, courtyard, or event',
+    guidelines: [
+      'Wait until after prayers in the courtyard or at a community gathering. Keep everything respectful and modest.',
+      'Start with a warm Salaam and a polite, friendly tone.',
+      'Be genuine and direct about wanting to get to know her respectfully. Skip cheesy pickup lines.',
+      'Keep comfortable space and respect her boundaries and family context.',
+    ],
+    starters: [
+      'As-salamu alaykum! Do you come to this masjid regularly or are you visiting?',
+      'Salaam, I am [Your Name]. What did you think of the khutbah today?',
+      'As-salamu alaykum, are you part of any of the youth or community programs here?',
+      'Salaam! Great gathering today. I am trying to actually meet more people in the community.',
+      'As-salamu alaykum, I noticed you at the event and wanted to say hello politely. I am [Your Name].',
+      'Salaam, do you know if they are hosting the community dinner again this month?',
+      'As-salamu alaykum, how has your week been going so far?',
+      'Salaam! Did you come with family or friends for the program today?',
+      'As-salamu alaykum, I am new to this area and looking to connect with good people here. I am [Your Name].',
+      'Salaam, that was a really good reminder today. Do you attend the study circles here too?',
     ],
   },
   {

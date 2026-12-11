@@ -445,6 +445,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         starter:
           updates.starter !== undefined ? updates.starter.trim() || undefined : target.starter,
         notes: updates.notes !== undefined ? updates.notes.trim() || undefined : target.notes,
+        rating: 'rating' in updates ? updates.rating : target.rating,
         outcome: updates.outcome ?? target.outcome,
         updatedAt: nowIso,
       };
