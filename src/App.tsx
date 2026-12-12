@@ -48,6 +48,11 @@ const LiveApproachCoachModal = lazy(() =>
     default: m.LiveApproachCoachModal,
   }))
 );
+const ShareProgressModal = lazy(() =>
+  import('./components/ShareProgressModal').then((m) => ({
+    default: m.ShareProgressModal,
+  }))
+);
 
 const NOTIF_PROMPT_KEY = 'rizzup_notif_prompt_dismissed_v1';
 const ACTIVE_TAB_KEY = 'rizzup_active_tab_v1';
@@ -135,9 +140,15 @@ function AppShell() {
   const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [shareCardOpen, setShareCardOpen] = useState(false);
 
   const anyModalOpen = Boolean(
-    liveCoachOpen || approachModalOpen || personFormOpen || selectedPersonId || settingsOpen
+    liveCoachOpen ||
+      approachModalOpen ||
+      personFormOpen ||
+      selectedPersonId ||
+      settingsOpen ||
+      shareCardOpen
   );
   const hadModalOpenRef = useRef(false);
   const closingViaBackRef = useRef(false);
@@ -218,6 +229,11 @@ function AppShell() {
         setSettingsOpen(false);
         return;
       }
+      if (shareCardOpen) {
+        closingViaBackRef.current = true;
+        setShareCardOpen(false);
+        return;
+      }
 
       // 2. Otherwise navigate to the tab in history state / URL hash
       const stateTab = event.state?.tab as NavTab | undefined;
@@ -237,7 +253,7 @@ function AppShell() {
 
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [personFormOpen, selectedPersonId, approachModalOpen, liveCoachOpen, settingsOpen]);
+  }, [personFormOpen, selectedPersonId, approachModalOpen, liveCoachOpen, settingsOpen, shareCardOpen]);
 
   // Prompt to accept notifications once the user is in the app
   useEffect(() => {
@@ -332,7 +348,9 @@ function AppShell() {
             />
           )}
 
-          {activeTab === 'progress' && <ProgressPage />}
+          {activeTab === 'progress' && (
+            <ProgressPage user={user} onOpenShareCard={() => setShareCardOpen(true)} />
+          )}
         </Suspense>
       </Layout>
 
@@ -384,6 +402,14 @@ function AppShell() {
             open={liveCoachOpen}
             userName={user.name}
             onClose={() => setLiveCoachOpen(false)}
+          />
+        )}
+
+        {shareCardOpen && (
+          <ShareProgressModal
+            open={shareCardOpen}
+            userName={user.name}
+            onClose={() => setShareCardOpen(false)}
           />
         )}
 

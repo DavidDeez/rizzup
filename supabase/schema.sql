@@ -94,3 +94,94 @@ create policy "Users manage own push subscriptions"
   on public.push_subscriptions for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- 5. Opt-In Peer Tracking (Strictly aggregate stats only — zero private notes or names)
+create table if not exists public.peer_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  share_code text not null unique,
+  display_name text not null,
+  sharing_enabled boolean not null default false,
+  current_streak integer not null default 0,
+  longest_streak integer not null default 0,
+  today_count integer not null default 0,
+  daily_quota integer not null default 2,
+  total_approaches integer not null default 0,
+  level integer not null default 1,
+  total_xp integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.peer_follows (
+  id uuid primary key default gen_random_uuid(),
+  follower_id uuid not null references auth.users(id) on delete cascade,
+  target_user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (follower_id, target_user_id)
+);
+
+create index if not exists idx_peer_follows_follower on public.peer_follows(follower_id);
+
+alter table public.peer_profiles enable row level security;
+alter table public.peer_follows enable row level security;
+
+drop policy if exists "Users manage own peer profile" on public.peer_profiles;
+create policy "Users manage own peer profile"
+  on public.peer_profiles for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Followers can read opted-in peer stats" on public.peer_profiles;
+create policy "Followers can read opted-in peer stats"
+  on public.peer_profiles for select
+  using (
+    sharing_enabled = true
+    and exists (
+      select 1 from public.peer_follows pf
+      where pf.follower_id = auth.uid()
+        and pf.target_user_id = peer_profiles.user_id
+    )
+  );
+
+drop policy if exists "Users manage own peer follows" on public.peer_follows;
+create policy "Users manage own peer follows"
+  on public.peer_follows for all
+  using (auth.uid() = follower_id)
+  with check (auth.uid() = follower_id);
+
+-- Safe RPC: follow a friend only if you have their exact share code AND they opted in
+create or replace function public.follow_peer_by_code(p_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_target uuid;
+  v_name text;
+begin
+  if auth.uid() is null then
+    return jsonb_build_object('ok', false, 'error', 'Please log in first.');
+  end if;
+
+  select user_id, display_name
+    into v_target, v_name
+  from public.peer_profiles
+  where upper(share_code) = upper(trim(p_code))
+    and sharing_enabled = true
+  limit 1;
+
+  if v_target is null then
+    return jsonb_build_object('ok', false, 'error', 'Invalid code or friend has sharing turned off.');
+  end if;
+
+  if v_target = auth.uid() then
+    return jsonb_build_object('ok', false, 'error', 'That is your own share code.');
+  end if;
+
+  insert into public.peer_follows (follower_id, target_user_id)
+  values (auth.uid(), v_target)
+  on conflict (follower_id, target_user_id) do nothing;
+
+  return jsonb_build_object('ok', true, 'name', v_name);
+end;
+$$;

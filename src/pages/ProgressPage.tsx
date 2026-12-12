@@ -7,6 +7,7 @@ import {
   Flame,
   Footprints,
   Lock,
+  Share2,
   Shield,
   Star,
   Target,
@@ -17,6 +18,8 @@ import {
 import { useApp } from '../context/AppContext';
 import { getLastNDays } from '../lib/dates';
 import type { Achievement } from '../types/models';
+import type { AuthUser } from '../lib/auth';
+import { PeersSection } from '../components/PeersSection';
 
 const ACHIEVEMENT_ICONS: Record<Achievement['icon'], typeof Flame> = {
   footprints: Footprints,
@@ -30,7 +33,12 @@ const ACHIEVEMENT_ICONS: Record<Achievement['icon'], typeof Flame> = {
   shield: Shield,
 };
 
-export function ProgressPage() {
+interface ProgressPageProps {
+  user: AuthUser;
+  onOpenShareCard: () => void;
+}
+
+export function ProgressPage({ user, onOpenShareCard }: ProgressPageProps) {
   const { data, todayKey, streakStats, xpStats, achievements } = useApp();
 
   const { weeklyApproaches, monthlyApproaches, last30Days } = useMemo(() => {
@@ -67,11 +75,23 @@ export function ProgressPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold">progress</h1>
-        <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-          streaks, xp and milestones
-        </p>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">progress</h1>
+          <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+            streaks, xp and milestones
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenShareCard}
+          className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-95"
+          style={{ backgroundColor: 'var(--accent-primary)' }}
+        >
+          <Share2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+          share card
+        </button>
       </div>
 
       {/* Level & Confidence Hero */}
@@ -206,6 +226,9 @@ export function ProgressPage() {
         <MetricCard label="Last 7 days" value={String(weeklyApproaches)} />
         <MetricCard label="Last 30 days" value={String(monthlyApproaches)} />
       </section>
+
+      {/* Peer Tracking (Opt-In Friends) */}
+      <PeersSection user={user} />
 
       {/* 30-Day Activity Calendar */}
       <section
