@@ -38,6 +38,7 @@ import type { ApproachOutcome } from '../types/models';
 
 interface LiveApproachCoachModalProps {
   open: boolean;
+  userName?: string;
   onClose: () => void;
 }
 
@@ -55,7 +56,7 @@ const SPOT_ICONS: Record<SpotId, typeof Compass> = {
   anywhere: Compass,
 };
 
-export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModalProps) {
+export function LiveApproachCoachModal({ open, userName, onClose }: LiveApproachCoachModalProps) {
   const { data, logApproach } = useApp();
 
   const [step, setStep] = useState<Step>('where');
@@ -125,7 +126,12 @@ export function LiveApproachCoachModal({ open, onClose }: LiveApproachCoachModal
   if (!open) return null;
 
   const spot = getSpotById(spotId);
-  const currentStarter = spot.starters[starterIdx % spot.starters.length];
+  const displayName =
+    userName && userName.trim() && userName.trim().toLowerCase() !== 'guest'
+      ? userName.trim()
+      : 'your name';
+  const rawStarter = spot.starters[starterIdx % spot.starters.length];
+  const currentStarter = rawStarter.replace(/\[Your Name\]/gi, displayName);
 
   const handleSelectSpot = (id: SpotId) => {
     setSpotId(id);

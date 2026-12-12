@@ -382,6 +382,7 @@ function AppShell() {
         {liveCoachOpen && (
           <LiveApproachCoachModal
             open={liveCoachOpen}
+            userName={user.name}
             onClose={() => setLiveCoachOpen(false)}
           />
         )}
