@@ -161,3 +161,170 @@ export async function unfollowPeer(myUserId: string, targetUserId: string): Prom
     .eq('target_user_id', targetUserId);
   return !error;
 }
+
+export interface PeerSignalReply {
+  id: string;
+  signalId: string;
+  userId: string;
+  senderName: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface PeerSignal {
+  id: string;
+  userId: string;
+  senderName: string;
+  locationName: string;
+  note?: string;
+  lat?: number;
+  lng?: number;
+  createdAt: string;
+  avgRating: number | null;
+  ratingCount: number;
+  myRating: number | null;
+  replies: PeerSignalReply[];
+}
+
+export async function fetchPeerSignals(myUserId: string): Promise<PeerSignal[]> {
+  if (!supabase || !myUserId) return [];
+  const sinceIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+  const { data: signals, error } = await supabase
+    .from('peer_signals')
+    .select('*')
+    .gte('created_at', sinceIso)
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  if (error || !signals || signals.length === 0) return [];
+  const ids = signals.map((s) => s.id as string);
+
+  const [ratingsRes, repliesRes] = await Promise.all([
+    supabase.from('peer_signal_ratings').select('*').in('signal_id', ids),
+    supabase
+      .from('peer_signal_replies')
+      .select('*')
+      .in('signal_id', ids)
+      .order('created_at', { ascending: true }),
+  ]);
+
+  const ratings = ratingsRes.data || [];
+  const replies = repliesRes.data || [];
+
+  return signals.map((s) => {
+    const sRatings = ratings.filter((r) => r.signal_id === s.id);
+    const sum = sRatings.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+    const avg = sRatings.length > 0 ? Math.round((sum / sRatings.length) * 10) / 10 : null;
+    const mine = sRatings.find((r) => r.user_id === myUserId);
+
+    const sReplies: PeerSignalReply[] = replies
+      .filter((rep) => rep.signal_id === s.id)
+      .map((rep) => ({
+        id: String(rep.id),
+        signalId: String(rep.signal_id),
+        userId: String(rep.user_id),
+        senderName: String(rep.sender_name || 'Friend'),
+        message: String(rep.message || ''),
+        createdAt: String(rep.created_at),
+      }));
+
+    return {
+      id: String(s.id),
+      userId: String(s.user_id),
+      senderName: String(s.sender_name || 'Friend'),
+      locationName: String(s.location_name || ''),
+      note: s.note ? String(s.note) : undefined,
+      lat: typeof s.lat === 'number' ? s.lat : undefined,
+      lng: typeof s.lng === 'number' ? s.lng : undefined,
+      createdAt: String(s.created_at),
+      avgRating: avg,
+      ratingCount: sRatings.length,
+      myRating: mine ? Number(mine.rating) : null,
+      replies: sReplies,
+    };
+  });
+}
+
+export async function createPeerSignal(input: {
+  userId: string;
+  senderName: string;
+  locationName: string;
+  note?: string;
+  lat?: number;
+  lng?: number;
+  initialRating?: number | null;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!supabase) return { ok: false, error: 'Supabase not configured.' };
+  const loc = input.locationName.trim();
+  if (!loc) return { ok: false, error: 'Enter a spot or location name.' };
+
+  const { data, error } = await supabase
+    .from('peer_signals')
+    .insert({
+      user_id: input.userId,
+      sender_name: input.senderName || 'Friend',
+      location_name: loc,
+      note: input.note?.trim() || null,
+      lat: input.lat ?? null,
+      lng: input.lng ?? null,
+    })
+    .select('id')
+    .single();
+
+  if (error || !data) {
+    return {
+      ok: false,
+      error: 'Run the latest supabase/schema.sql in Supabase SQL Editor to enable spot signals.',
+    };
+  }
+
+  if (input.initialRating && input.initialRating >= 1 && input.initialRating <= 10) {
+    await ratePeerSignal(String(data.id), input.userId, input.initialRating);
+  }
+
+  return { ok: true };
+}
+
+export async function ratePeerSignal(
+  signalId: string,
+  userId: string,
+  rating: number
+): Promise<boolean> {
+  if (!supabase) return false;
+  const { error } = await supabase.from('peer_signal_ratings').upsert(
+    {
+      signal_id: signalId,
+      user_id: userId,
+      rating,
+    },
+    { onConflict: 'signal_id,user_id' }
+  );
+  return !error;
+}
+
+export async function replyToPeerSignal(
+  signalId: string,
+  userId: string,
+  senderName: string,
+  message: string
+): Promise<boolean> {
+  if (!supabase || !message.trim()) return false;
+  const { error } = await supabase.from('peer_signal_replies').insert({
+    signal_id: signalId,
+    user_id: userId,
+    sender_name: senderName || 'Friend',
+    message: message.trim(),
+  });
+  return !error;
+}
+
+export async function deletePeerSignal(signalId: string, userId: string): Promise<boolean> {
+  if (!supabase) return false;
+  const { error } = await supabase
+    .from('peer_signals')
+    .delete()
+    .eq('id', signalId)
+    .eq('user_id', userId);
+  return !error;
+}

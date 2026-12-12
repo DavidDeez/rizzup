@@ -185,3 +185,107 @@ begin
   return jsonb_build_object('ok', true, 'name', v_name);
 end;
 $$;
+
+-- 6. Peer Spot Signals ("Pull Up" location pings, 1-10 spot ratings, and quick replies)
+create table if not exists public.peer_signals (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  sender_name text not null,
+  location_name text not null,
+  note text,
+  lat double precision,
+  lng double precision,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.peer_signal_ratings (
+  id uuid primary key default gen_random_uuid(),
+  signal_id uuid not null references public.peer_signals(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  rating integer not null check (rating >= 1 and rating <= 10),
+  created_at timestamptz not null default now(),
+  unique (signal_id, user_id)
+);
+
+create table if not exists public.peer_signal_replies (
+  id uuid primary key default gen_random_uuid(),
+  signal_id uuid not null references public.peer_signals(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  sender_name text not null,
+  message text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_peer_signals_created on public.peer_signals(created_at desc);
+create index if not exists idx_peer_signal_ratings_signal on public.peer_signal_ratings(signal_id);
+create index if not exists idx_peer_signal_replies_signal on public.peer_signal_replies(signal_id);
+
+alter table public.peer_signals enable row level security;
+alter table public.peer_signal_ratings enable row level security;
+alter table public.peer_signal_replies enable row level security;
+
+drop policy if exists "Users read own and followed peers signals" on public.peer_signals;
+create policy "Users read own and followed peers signals"
+  on public.peer_signals for select
+  using (
+    auth.uid() = user_id
+    or exists (
+      select 1 from public.peer_follows pf
+      where pf.follower_id = auth.uid()
+        and pf.target_user_id = peer_signals.user_id
+    )
+  );
+
+drop policy if exists "Users create and delete own signals" on public.peer_signals;
+create policy "Users create and delete own signals"
+  on public.peer_signals for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Visible peer ratings read" on public.peer_signal_ratings;
+create policy "Visible peer ratings read"
+  on public.peer_signal_ratings for select
+  using (
+    exists (
+      select 1 from public.peer_signals ps
+      where ps.id = peer_signal_ratings.signal_id
+        and (
+          ps.user_id = auth.uid()
+          or exists (
+            select 1 from public.peer_follows pf
+            where pf.follower_id = auth.uid()
+              and pf.target_user_id = ps.user_id
+          )
+        )
+    )
+  );
+
+drop policy if exists "Users upsert own signal ratings" on public.peer_signal_ratings;
+create policy "Users upsert own signal ratings"
+  on public.peer_signal_ratings for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Visible peer replies read" on public.peer_signal_replies;
+create policy "Visible peer replies read"
+  on public.peer_signal_replies for select
+  using (
+    exists (
+      select 1 from public.peer_signals ps
+      where ps.id = peer_signal_replies.signal_id
+        and (
+          ps.user_id = auth.uid()
+          or exists (
+            select 1 from public.peer_follows pf
+            where pf.follower_id = auth.uid()
+              and pf.target_user_id = ps.user_id
+          )
+        )
+    )
+  );
+
+drop policy if exists "Users post and delete own replies" on public.peer_signal_replies;
+create policy "Users post and delete own replies"
+  on public.peer_signal_replies for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);

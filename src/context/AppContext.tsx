@@ -119,7 +119,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (getAuthToken()) {
         void apiSaveUserData(data);
       }
-    }, 500);
+    }, 150);
 
     return () => window.clearTimeout(syncTimer);
   }, [data]);
@@ -471,24 +471,56 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         };
       });
 
+      const recomputed = computeStreakStats(
+        nextApproaches,
+        prev.completedChallengeDates,
+        prev.settings,
+        0,
+        todayKey,
+        prev.frozenDates
+      );
+
       return {
         ...prev,
         approaches: nextApproaches,
         people: nextPeople,
+        celebratedDates: prev.celebratedDates.filter(
+          (d) => Boolean(recomputed.activityByDate[d]?.quotaMet)
+        ),
+        longestStreakRecord: recomputed.longestStreak,
       };
     });
-  }, []);
+  }, [todayKey]);
 
-  const deleteApproach = useCallback((id: string) => {
-    setData((prev) => ({
-      ...prev,
-      approaches: prev.approaches.filter((a) => a.id !== id),
-      people: prev.people.map((p) => ({
-        ...p,
-        interactions: p.interactions.filter((item) => item.approachId !== id),
-      })),
-    }));
-  }, []);
+  const deleteApproach = useCallback(
+    (id: string) => {
+      setData((prev) => {
+        const nextApproaches = prev.approaches.filter((a) => a.id !== id);
+        const recomputed = computeStreakStats(
+          nextApproaches,
+          prev.completedChallengeDates,
+          prev.settings,
+          0,
+          todayKey,
+          prev.frozenDates
+        );
+
+        return {
+          ...prev,
+          approaches: nextApproaches,
+          people: prev.people.map((p) => ({
+            ...p,
+            interactions: p.interactions.filter((item) => item.approachId !== id),
+          })),
+          celebratedDates: prev.celebratedDates.filter(
+            (d) => Boolean(recomputed.activityByDate[d]?.quotaMet)
+          ),
+          longestStreakRecord: recomputed.longestStreak,
+        };
+      });
+    },
+    [todayKey]
+  );
 
   const addPerson = useCallback((input: AddPersonInput): Person => {
     const nowIso = new Date().toISOString();
@@ -604,20 +636,47 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const deletePersonInteraction = useCallback((personId: string, interactionId: string) => {
-    setData((prev) => ({
-      ...prev,
-      people: prev.people.map((p) =>
-        p.id === personId
-          ? {
-              ...p,
-              interactions: p.interactions.filter((item) => item.id !== interactionId),
-              updatedAt: new Date().toISOString(),
-            }
-          : p
-      ),
-    }));
-  }, []);
+  const deletePersonInteraction = useCallback(
+    (personId: string, interactionId: string) => {
+      setData((prev) => {
+        const targetPerson = prev.people.find((p) => p.id === personId);
+        const targetInteraction = targetPerson?.interactions.find((i) => i.id === interactionId);
+        const linkedApproachId = targetInteraction?.approachId;
+
+        const nextApproaches = linkedApproachId
+          ? prev.approaches.filter((a) => a.id !== linkedApproachId)
+          : prev.approaches;
+
+        const recomputed = computeStreakStats(
+          nextApproaches,
+          prev.completedChallengeDates,
+          prev.settings,
+          0,
+          todayKey,
+          prev.frozenDates
+        );
+
+        return {
+          ...prev,
+          approaches: nextApproaches,
+          people: prev.people.map((p) =>
+            p.id === personId
+              ? {
+                  ...p,
+                  interactions: p.interactions.filter((item) => item.id !== interactionId),
+                  updatedAt: new Date().toISOString(),
+                }
+              : p
+          ),
+          celebratedDates: prev.celebratedDates.filter(
+            (d) => Boolean(recomputed.activityByDate[d]?.quotaMet)
+          ),
+          longestStreakRecord: recomputed.longestStreak,
+        };
+      });
+    },
+    [todayKey]
+  );
 
   const archivePerson = useCallback((id: string, archived: boolean) => {
     setData((prev) => ({
@@ -628,14 +687,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const deletePerson = useCallback((id: string) => {
-    // Permanently remove the person, all their notes/interactions, and all linked approach records
-    setData((prev) => ({
-      ...prev,
-      people: prev.people.filter((p) => p.id !== id),
-      approaches: prev.approaches.filter((a) => a.personId !== id),
-    }));
-  }, []);
+  const deletePerson = useCallback(
+    (id: string) => {
+      // Permanently remove the person, all their notes/interactions, and all linked approach records
+      setData((prev) => {
+        const nextApproaches = prev.approaches.filter((a) => a.personId !== id);
+        const recomputed = computeStreakStats(
+          nextApproaches,
+          prev.completedChallengeDates,
+          prev.settings,
+          0,
+          todayKey,
+          prev.frozenDates
+        );
+        return {
+          ...prev,
+          people: prev.people.filter((p) => p.id !== id),
+          approaches: nextApproaches,
+          celebratedDates: prev.celebratedDates.filter(
+            (d) => Boolean(recomputed.activityByDate[d]?.quotaMet)
+          ),
+          longestStreakRecord: recomputed.longestStreak,
+        };
+      });
+    },
+    [todayKey]
+  );
 
   const toggleDailyChallenge = useCallback(() => {
     setData((prev) => {
