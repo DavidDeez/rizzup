@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   Archive,
   Calendar,
+  ChevronDown,
   Clock,
   Edit3,
   Lock,
@@ -73,6 +74,7 @@ export function PeoplePage({
   const [filter, setFilter] = useState<PeopleFilterTab>('all');
   const [search, setSearch] = useState('');
   const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
+  const [statusPickerPersonId, setStatusPickerPersonId] = useState<string | null>(null);
 
   const counts = useMemo(() => {
     const active = data.people.filter((p) => !p.archived);
@@ -442,27 +444,58 @@ export function PeoplePage({
                         </>
                       )}
 
-                      <select
-                        aria-label={`Change status for ${person.name}`}
-                        value={person.status}
-                        onChange={(e) =>
-                          updatePerson(person.id, { status: e.target.value as PersonStatus })
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setStatusPickerPersonId((prev) =>
+                            prev === person.id ? null : person.id
+                          )
                         }
-                        className="rounded-lg border px-2 py-1 text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors hover:bg-white/5"
                         style={{
                           backgroundColor: 'var(--bg-input)',
-                          borderColor: 'var(--border-strong)',
+                          borderColor:
+                            statusPickerPersonId === person.id
+                              ? 'var(--accent-primary)'
+                              : 'var(--border-strong)',
                           color: 'var(--text-primary)',
                         }}
                       >
-                        {PERSON_STATUSES.map((st) => (
-                          <option key={st.value} value={st.value}>
-                            {st.label}
-                          </option>
-                        ))}
-                      </select>
+                        <span>{statusMeta.label}</span>
+                        <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </button>
                     </div>
                   </div>
+
+                  {/* Inline Status Switcher (always editable, zero native <select> bugs) */}
+                  {statusPickerPersonId === person.id && (
+                    <div
+                      className="flex flex-wrap gap-1.5 border-t pt-2.5"
+                      style={{ borderColor: 'var(--border-subtle)' }}
+                    >
+                      {PERSON_STATUSES.map((st) => {
+                        const active = person.status === st.value;
+                        return (
+                          <button
+                            key={st.value}
+                            type="button"
+                            onClick={() => {
+                              updatePerson(person.id, { status: st.value });
+                              setStatusPickerPersonId(null);
+                            }}
+                            className="rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors"
+                            style={{
+                              backgroundColor: active ? 'var(--accent-primary)' : 'var(--bg-input)',
+                              borderColor: active ? 'var(--accent-primary)' : 'var(--border-subtle)',
+                              color: active ? '#ffffff' : 'var(--text-secondary)',
+                            }}
+                          >
+                            {st.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               );
             }

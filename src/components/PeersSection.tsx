@@ -215,17 +215,84 @@ export function PeersSection({ user }: PeersSectionProps) {
       setStatusMsg({ type: 'err', text: 'GPS is not supported on this device.' });
       return;
     }
+    if (coords) {
+      setCoords(null);
+      return;
+    }
+
+    setStatusMsg(null);
     setLocating(true);
+
+    const onSuccess = async (pos: GeolocationPosition) => {
+      const lat = Number(pos.coords.latitude.toFixed(6));
+      const lng = Number(pos.coords.longitude.toFixed(6));
+      setCoords({ lat, lng });
+
+      // Auto-fill readable place name via OpenStreetMap Nominatim if input is empty
+      if (!spotLocation.trim()) {
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=17`,
+            { headers: { Accept: 'application/json' } }
+          );
+          if (res.ok) {
+            const geo = await res.json();
+            const addr = geo.address || {};
+            const label =
+              geo.name ||
+              addr.amenity ||
+              addr.building ||
+              addr.road ||
+              addr.neighbourhood ||
+              addr.suburb ||
+              addr.city;
+            if (label && typeof label === 'string') {
+              setSpotLocation(label.slice(0, 95));
+            }
+          }
+        } catch {
+          // Reverse geocoding is best-effort; GPS pin still works
+        }
+      }
+
+      setLocating(false);
+    };
+
+    const onFinalError = (err: GeolocationPositionError) => {
+      setLocating(false);
+      if (err.code === err.PERMISSION_DENIED) {
+        setStatusMsg({
+          type: 'err',
+          text: 'Location permission denied. Allow location access in your browser/phone settings and try again.',
+        });
+      } else if (err.code === err.TIMEOUT) {
+        setStatusMsg({
+          type: 'err',
+          text: 'GPS timed out indoors. Step near a window or type the spot name manually.',
+        });
+      } else {
+        setStatusMsg({
+          type: 'err',
+          text: 'Could not read GPS location right now. Type the spot name instead.',
+        });
+      }
+    };
+
+    // Try high-accuracy GPS first, then fall back to fast network/coarse location
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setLocating(false);
+      (pos) => void onSuccess(pos),
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          onFinalError(err);
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => void onSuccess(pos),
+          onFinalError,
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+        );
       },
-      () => {
-        setStatusMsg({ type: 'err', text: 'Could not get GPS location. Type the spot name instead.' });
-        setLocating(false);
-      },
-      { enableHighAccuracy: false, timeout: 8000 }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
   };
 
@@ -352,16 +419,32 @@ export function PeersSection({ user }: PeersSectionProps) {
               type="button"
               onClick={handleAttachGps}
               disabled={locating}
-              className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors hover:bg-white/5"
+              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors hover:bg-white/5"
               style={{
                 borderColor: coords ? 'var(--success)' : 'var(--border-strong)',
                 color: coords ? 'var(--success)' : 'var(--text-secondary)',
               }}
             >
               <Navigation className="h-3 w-3" strokeWidth={1.75} />
-              {locating ? 'locating...' : coords ? 'gps pinned' : 'pin gps'}
+              {locating ? 'finding gps...' : coords ? 'gps pinned · clear' : 'pin gps'}
             </button>
           </div>
+
+          {coords && (
+            <div className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] tabular-nums" style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}>
+              <span>
+                GPS locked: {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
+              </span>
+              <a
+                href={`https://maps.google.com/?q=${coords.lat},${coords.lng}`}
+                target="_blank"
+                rel="noreferrer"
+                className="underline font-semibold"
+              >
+                preview
+              </a>
+            </div>
+          )}
 
           <input
             type="text"

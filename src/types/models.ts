@@ -36,7 +36,7 @@ export const APPROACH_OUTCOMES: {
   },
   {
     value: 'exchanged_numbers',
-    label: 'Exchanged numbers',
+    label: 'Got number',
     shortLabel: 'Got number',
     contactBonus: true,
   },
