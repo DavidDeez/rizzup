@@ -4,6 +4,7 @@ import {
   BellOff,
   CheckCircle2,
   Download,
+  ExternalLink,
   Flame,
   LogOut,
   Moon,
@@ -355,6 +356,22 @@ export function SettingsModal({ open, user, onLogOut, onClose }: SettingsModalPr
                 )}
               </div>
             </div>
+
+            {/* Desktop Downloads */}
+            <a
+              href="https://github.com/DavidDeez/rizzup/releases/latest"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-semibold transition-colors hover:bg-white/5"
+              style={{
+                backgroundColor: 'var(--bg-input)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <span>download desktop app (macos / linux / windows)</span>
+              <ExternalLink className="h-4 w-4 shrink-0" strokeWidth={1.75} style={{ color: 'var(--accent-primary)' }} />
+            </a>
 
             {/* Admin Settings — strictly for davidolukayode2@gmail.com */}
             {isAdmin && (
