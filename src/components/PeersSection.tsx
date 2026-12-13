@@ -299,28 +299,40 @@ export function PeersSection({ user }: PeersSectionProps) {
           <Users className="h-4 w-4" strokeWidth={1.75} style={{ color: 'var(--accent-primary)' }} />
           <h2 className="text-sm font-semibold">friends & spot signals</h2>
         </div>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setComposerOpen((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-95"
-            style={{ backgroundColor: 'var(--accent-primary)' }}
-          >
-            <Radio className="h-3.5 w-3.5" strokeWidth={1.75} />
-            signal
-          </button>
-          <button
-            type="button"
-            onClick={() => void loadAll()}
-            disabled={loading}
-            aria-label="Refresh friends"
-            className="rounded-lg p-1.5 transition-colors hover:bg-white/5 disabled:opacity-40"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.75} />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => void loadAll()}
+          disabled={loading}
+          aria-label="Refresh friends"
+          className="rounded-lg p-1.5 transition-colors hover:bg-white/5 disabled:opacity-40"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.75} />
+        </button>
       </div>
+
+      {/* Informative Pull-Up Spot Signal CTA */}
+      <button
+        type="button"
+        onClick={() => setComposerOpen((v) => !v)}
+        className="flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors hover:opacity-95"
+        style={{
+          backgroundColor: composerOpen ? 'var(--bg-input)' : 'var(--accent-soft)',
+          borderColor: 'var(--accent-ring)',
+        }}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Radio className="h-4 w-4 shrink-0" strokeWidth={1.75} style={{ color: 'var(--accent-primary)' }} />
+          <div className="min-w-0">
+            <div className="text-xs font-semibold" style={{ color: 'var(--accent-primary)' }}>
+              {composerOpen ? 'close spot signal' : 'send pull-up spot signal'}
+            </div>
+            <div className="text-[11px] truncate" style={{ color: 'var(--text-secondary)' }}>
+              share a location, pin gps & rate the spot 1-10 for friends
+            </div>
+          </div>
+        </div>
+      </button>
 
       {/* Send Spot Signal Composer */}
       {composerOpen && (
