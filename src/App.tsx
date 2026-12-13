@@ -17,9 +17,6 @@ import { NotificationPromptModal } from './components/NotificationPromptModal';
 import { InAppAlertPopup } from './components/InAppAlertPopup';
 
 // Code-split secondary pages & heavy modals for fast mobile first load
-const ApproachesPage = lazy(() =>
-  import('./pages/ApproachesPage').then((m) => ({ default: m.ApproachesPage }))
-);
 const PeoplePage = lazy(() =>
   import('./pages/PeoplePage').then((m) => ({ default: m.PeoplePage }))
 );
@@ -333,23 +330,19 @@ function AppShell() {
         )}
 
         <Suspense fallback={<TabFallback />}>
-          {activeTab === 'approaches' && (
-            <ApproachesPage
-              onOpenApproachModal={() => openNewApproach()}
-              onEditApproach={openEditApproach}
-              onOpenPerson={(personId) => setSelectedPersonId(personId)}
-            />
-          )}
-
-          {activeTab === 'people' && (
+          {(activeTab === 'people' || activeTab === 'approaches') && (
             <PeoplePage
+              user={user}
+              initialView={activeTab === 'approaches' ? 'logs' : 'people'}
               onAddPerson={openNewPerson}
               onSelectPerson={(personId) => setSelectedPersonId(personId)}
+              onOpenApproachModal={() => openNewApproach()}
+              onEditApproach={openEditApproach}
             />
           )}
 
           {activeTab === 'progress' && (
-            <ProgressPage user={user} onOpenShareCard={() => setShareCardOpen(true)} />
+            <ProgressPage onOpenShareCard={() => setShareCardOpen(true)} />
           )}
         </Suspense>
       </Layout>

@@ -18,8 +18,6 @@ import {
 import { useApp } from '../context/AppContext';
 import { getLastNDays } from '../lib/dates';
 import type { Achievement } from '../types/models';
-import type { AuthUser } from '../lib/auth';
-import { PeersSection } from '../components/PeersSection';
 
 const ACHIEVEMENT_ICONS: Record<Achievement['icon'], typeof Flame> = {
   footprints: Footprints,
@@ -34,11 +32,10 @@ const ACHIEVEMENT_ICONS: Record<Achievement['icon'], typeof Flame> = {
 };
 
 interface ProgressPageProps {
-  user: AuthUser;
   onOpenShareCard: () => void;
 }
 
-export function ProgressPage({ user, onOpenShareCard }: ProgressPageProps) {
+export function ProgressPage({ onOpenShareCard }: ProgressPageProps) {
   const { data, todayKey, streakStats, xpStats, achievements } = useApp();
 
   const { weeklyApproaches, monthlyApproaches, last30Days } = useMemo(() => {
@@ -226,9 +223,6 @@ export function ProgressPage({ user, onOpenShareCard }: ProgressPageProps) {
         <MetricCard label="Last 7 days" value={String(weeklyApproaches)} />
         <MetricCard label="Last 30 days" value={String(monthlyApproaches)} />
       </section>
-
-      {/* Peer Tracking (Opt-In Friends) */}
-      <PeersSection user={user} />
 
       {/* 30-Day Activity Calendar */}
       <section

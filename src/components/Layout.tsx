@@ -2,7 +2,6 @@ import {
   BarChart3,
   Flame,
   Home,
-  MessageCircle,
   Settings,
   Users,
 } from 'lucide-react';
@@ -19,7 +18,6 @@ interface LayoutProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: typeof Home }[] = [
   { id: 'home', label: 'home', icon: Home },
-  { id: 'approaches', label: 'logs', icon: MessageCircle },
   { id: 'people', label: 'people', icon: Users },
   { id: 'progress', label: 'progress', icon: BarChart3 },
 ];
@@ -99,10 +97,12 @@ export function Layout({
             paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
           }}
         >
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-3 gap-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
-              const active = activeTab === item.id;
+              const active =
+                activeTab === item.id ||
+                (item.id === 'people' && activeTab === 'approaches');
               return (
                 <button
                   key={item.id}
