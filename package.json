@@ -28,7 +28,7 @@
     ],
     "mac": {
       "category": "public.app-category.lifestyle",
-      "icon": "build/icon.png",
+      "icon": "electron/icon.png",
       "target": [
         {
           "target": "dmg",
@@ -48,14 +48,14 @@
     },
     "linux": {
       "category": "Utility",
-      "icon": "build/icon.png",
+      "icon": "electron/icon.png",
       "target": [
         "AppImage",
         "deb"
       ]
     },
     "win": {
-      "icon": "build/icon.png",
+      "icon": "electron/icon.png",
       "target": [
         "nsis"
       ]
