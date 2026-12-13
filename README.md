@@ -33,17 +33,3 @@ Or build and serve both frontend + backend together on port `4000`:
 npm run build
 npm start
 ```
-
-## Desktop Downloads (macOS, Linux, Windows)
-
-Pre-built desktop installers (`.dmg` for macOS Apple Silicon & Intel, `.AppImage` and `.deb` for Linux, `.exe` for Windows) are built automatically via GitHub Actions whenever a `v*` tag is pushed (or triggered manually under **Actions -> Build Desktop Releases**):
-
-- Download the latest release at https://github.com/DavidDeez/rizzup/releases
-
-Build locally for your OS:
-
-```bash
-npm run build:mac
-npm run build:linux
-npm run build:win
-```

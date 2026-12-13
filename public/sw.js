@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rizzup-v7';
+const CACHE_NAME = 'rizzup-v5';
 const ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/app-icon.svg', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
